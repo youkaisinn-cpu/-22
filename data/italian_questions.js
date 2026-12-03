@@ -51,7 +51,15 @@ const ITALIAN_QUIZ_DATA = {
     ['7.3', 'マルコは、図書館に勉強しに行かなくてはいけない。', 'Marco deve andare in biblioteca a studiare.'],
     ['7.3', 'イタリアに行きたいけど、イタリア語を勉強したくない。', 'Voglio andare in Italia, ma non voglio studiare l\'italiano.'],
     ['7.3', '父は運転できないので、母が運転しなければいけない。', 'Mio padre non sa guidare, quindi mia madre deve guidare.'],
-    ['7.3', '出かける前に、朝ごはんを食べなくてはいけません。', 'Prima di uscire devo fare colazione.']
+    ['7.3', '出かける前に、朝ごはんを食べなくてはいけません。', 'Prima di uscire devo fare colazione.'],
+    ['7.4', '窓を開けてもいいですか？ — もちろん！', 'Posso aprire la finestra? — Certo!'],
+    ['7.4', 'このピザを食べてもいいですか？ — いいえ、残念ながら。', 'Posso mangiare questa pizza? — No, mi dispiace.'],
+    ['7.4', 'このシャツを試着してもいいですか？ — もちろん！', 'Posso provare questa camicia? — Certo!'],
+    ['7.4', 'タバコを吸ってもいいですか？ — いいえ、残念ながら、できません。', 'Posso fumare? — No, mi dispiace, non è possibile.'],
+    ['7.4', '部屋 (la camera) を見てもいいですか？ — いいえ、残念ながら、できません。', 'Posso vedere la camera? — No, mi dispiace, non è possibile.'],
+    ['7.4', 'このズボンを試着しても (provare) いいですか？ — もちろん。', 'Posso provare questi pantaloni? — Certo.'],
+    ['7.4', '窓を閉めてもいいですか？ — いいえ、残念ながら。', 'Posso chiudere la finestra? — No, mi dispiace.'],
+    ['7.4', 'このチーズを食べてもいいですか？ — もちろん。', 'Posso mangiare questo formaggio? — Certo.']
   ],
 
   gloss: {
@@ -202,7 +210,22 @@ const ITALIAN_QUIZ_DATA = {
     "madre": "母",
     "uscire": "出かける",
     "fare": "する（fare colazione ＝ 朝食をとる）",
-    "colazione": "朝ごはん・朝食"
+    "colazione": "朝ごはん・朝食",
+    "posso": "〜してもよい・〜できる（私）",
+    "aprire": "開ける",
+    "finestra": "窓",
+    "certo": "もちろん",
+    "questa": "この（女性単数）",
+    "dispiace": "残念に思う（mi dispiace ＝ 残念ながら／すみません）",
+    "provare": "試着する・試す",
+    "camicia": "シャツ",
+    "fumare": "タバコを吸う",
+    "possibile": "可能な（non è possibile ＝ できません）",
+    "vedere": "見る",
+    "camera": "部屋",
+    "questi": "これらの（男性複数）",
+    "pantaloni": "ズボン（複数扱い）",
+    "chiudere": "閉める"
   }
 };
 
