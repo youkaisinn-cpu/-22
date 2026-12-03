@@ -203,82 +203,15 @@ body.matching main>header,body.matching footer{display:none}
   </section>
 </section>
 <section class="panel" id="finish"><h2>全問終了！</h2><p id="result"></p><button class="btn primary" id="again">最初から挑戦する</button></section>
-<footer><span>収録：練習 5.1〜7.2 の作文・意味確認43問</span><span>オフライン動作対応</span></footer>
+<footer><span id="footerSummary">収録：練習 5.1〜7.2 の作文・意味確認43問</span><span>オフライン動作対応</span></footer>
 </main>
+<script src="data/italian_questions.js"></script>
 <script>
 (()=>{
 'use strict';
-let questions=[
-['5.1','私はバレーボールが好きです。','Mi piace la pallavolo.'],
-['5.1','コーヒー好きですか？ いいえ、あまり好きじゃないです。','Ti piace il caffè? No, non mi piace molto.'],
-['5.1','私は紅茶が大好きですが、シルビアはあまり好きじゃないです。','Mi piace molto il tè, ma a Silvia non piace molto.'],
-['5.2','私はトマトが大好きです。','Mi piacciono molto i pomodori.'],
-['5.2','ナスは好きですか？ いいえ、あまり好きじゃないです。','Ti piacciono le melanzane? No, non mi piacciono molto.'],
-['5.2','フランチェスカはスパゲッティがあまり好きではないです。','A Francesca non piacciono molto gli spaghetti.'],
-['5.3','私は勉強するのが好きです。アンナは勉強するのが好きじゃないです。','Mi piace studiare. Ad Anna non piace studiare.'],
-['5.3','フランチェスコは野球をするのは好きですが、勉強するのは好きじゃないです。','A Francesco piace giocare a baseball, ma non gli piace studiare.',{gli:'彼に（a lui）'}],
-['5.3','イタリア語を勉強するのは好きですか？ はい、とても。',"Ti piace studiare l'italiano? Sì, molto."],
-['5.4','このチーズ知ってますか？ はい、とてもおいしいです。','Conosci questo formaggio? Sì, è molto buono.'],
-['5.4','このハムは知りません。どんなですか？ あまりおいしくないです。',"Non conosco questo prosciutto. Com'è? Non è molto buono."],
-['6.2','ふだん何時に起きますか？ 7時半に起きます。','A che ora ti alzi di solito? Mi alzo alle sette e mezza.'],
-['6.2','私はふだん7時に起きますが、明日は5時に起きます。','Di solito mi alzo alle sette, ma domani mi alzo alle cinque.'],
-['6.2','私はいつも10時に起きます。','Mi alzo sempre alle dieci.'],
-['6.2','アントニオはいつも8時に起きます。','Antonio si alza sempre alle otto.'],
-['6.3','どこに行くの？ シルビアの家に行きます。','Dove vai? Vado da Silvia.'],
-['6.3','私は7時に仕事に行きます。','Vado al lavoro alle sette.'],
-['6.3','ラウラは学校に行きます。マルコは仕事に行きます。','Laura va a scuola. Marco va al lavoro.'],
-['6.3','アントネッラはふだん6時に起きて7時に学校に行きます。','Antonella di solito si alza alle sei e va a scuola alle sette.'],
-['6.4','私は市場にトマトを買いに行きます。','Vado al mercato a comprare i pomodori.'],
-['6.4','私はアイスを食べに行きます。 私も！','Vado a mangiare un gelato. Anch’io!'],
-['6.4','ジョバンニは図書館に勉強しに行きます。','Giovanni va in biblioteca a studiare.'],
-['6.4','バールにパスタを食べに行こうか？','Andiamo al bar a mangiare la pasta?'],
-['6.5','いつもどうやって学校に来ているの？ 車で来ます。','Come vieni a scuola? Vengo in macchina.'],
-['6.5','ビール飲みに行くけど、あなたも来る？ 私も行きます。','Vado a bere una birra, vieni anche tu? Sì, vengo anch’io.'],
-['6.5','私はローマに列車で行きます。','Vado a Roma in treno.'],
-['6.5','大学に歩いて来ているんですか？ いいえ、スクーターで来ています。','Vieni all’università a piedi? No, vengo in motorino.']
-,
-
-['7.1','私は踊れませんが、歌うのは好きです。','Non so ballare ma mi piace cantare.'],
-['7.1','料理できますか？ — はい、ちょっとだけ。',"Sai cucinare? — Sì, un po'."],
-['7.1','あなたも中国語を話せますか？ — はい、まあまあ上手です。','Anche tu sai parlare il cinese? — Sì, abbastanza bene.'],
-['7.1','私の父は料理がとても上手です。','Mio padre sa cucinare molto bene.'],
-['7.1','私の弟はギターが上手です。','Mio fratello sa suonare bene la chitarra.'],
-['7.1','運転できますか？ — いいえ。','Sai guidare? — No.'],
-['7.1','あなたも運転できないんですか？','Anche tu non sai guidare?'],
-['7.1','私は料理がとても上手です。','So cucinare molto bene.'],
-['7.2','何が飲みたいですか？コーヒーですか、それとも紅茶ですか？ — コーヒー。','Che cosa vuoi bere? Un caffè o un tè? — Un caffè.'],
-['7.2','パオラは父親のために本を一冊買いたいです。','Paola vuole comprare un libro per il padre.'],
-['7.2','何が買いたいですか？ — マリアのためにCDを一枚買いたいです。','Che cosa vuoi comprare? — Voglio comprare un CD per Maria.'],
-['7.2','パオロはオーストリアへスキーをしに行きたいです。','Paolo vuole andare a sciare in Austria.'],
-['7.2','何を食べたいですか？ピザ？パニーノ？ — ピザ。','Che cosa vuoi mangiare? Una pizza o un panino? — Una pizza.'],
-['7.2','ラウラはグラッパ（una grappa）を飲みたいです。','Laura vuole bere una grappa.'],
-['7.2','イタリアで靴を一足買いたいです。','Voglio comprare un paio di scarpe in Italia.'],
-['7.2','妹のためにTシャツを買いたいです。','Voglio comprare una maglietta per mia sorella.']
-];
-const GLOSS={
-"mi":"私に／私を（再帰）","ti":"あなたに／あなたを（再帰）","si":"彼・彼女自身を（再帰）","gli":"定冠詞（男性複数）",
-"piace":"気に入る・好まれる（単数）","piacciono":"気に入る・好まれる（複数）",
-"la":"定冠詞（女性単数）","il":"定冠詞（男性単数）","i":"定冠詞（男性複数）","le":"定冠詞（女性複数）","un":"不定冠詞（男性）","una":"不定冠詞（女性）",
-"pallavolo":"バレーボール","caffè":"コーヒー","no":"いいえ","non":"〜ない（否定）","molto":"とても・たくさん","tè":"紅茶","ma":"しかし",
-"a":"〜に・〜へ・〜しに（前置詞）","ad":"〜に（a の変形）","silvia":"シルビア（人名）","pomodori":"トマト（複数）","melanzane":"ナス（複数）",
-"francesca":"フランチェスカ（人名）","spaghetti":"スパゲッティ","studiare":"勉強する","anna":"アンナ（人名）","francesco":"フランチェスコ（人名）",
-"giocare":"遊ぶ・（スポーツを）する","baseball":"野球","l'italiano":"イタリア語（l' ＝ 定冠詞）","sì":"はい",
-"conosci":"知っている（あなた）","conosco":"知っている（私）","questo":"この","formaggio":"チーズ","è":"〜です・〜である","buono":"おいしい・良い",
-"prosciutto":"ハム","com'è":"どんなですか（come è）","che":"何の","ora":"時間","alzi":"起きる（あなた）","alzo":"起きる（私）","alza":"起きる（彼・彼女）",
-"di":"〜の（di solito ＝ ふだん）","solito":"習慣（di solito ＝ ふだん）","alle":"〜時に（a + le）","sette":"7","e":"そして・と","mezza":"半（30分）",
-"domani":"明日","cinque":"5","sempre":"いつも","dieci":"10","antonio":"アントニオ（人名）","otto":"8","dove":"どこ","vai":"行く（あなた）","vado":"行く（私）",
-"da":"〜の家へ・〜のところへ","al":"〜に（a + il）","lavoro":"仕事","va":"行く（彼・彼女）","scuola":"学校","laura":"ラウラ（人名）","marco":"マルコ（人名）",
-"antonella":"アントネッラ（人名）","sei":"6","mercato":"市場","comprare":"買う","mangiare":"食べる","gelato":"アイス・ジェラート","anch'io":"私も",
-"giovanni":"ジョバンニ（人名）","in":"〜で・〜に（in macchina ＝ 車で）","biblioteca":"図書館","andiamo":"行こう・行く（私たち）","bar":"バール（カフェ）",
-"pasta":"パスタ","come":"どうやって","vieni":"来る（あなた）","vengo":"来る（私）","macchina":"車","bere":"飲む","birra":"ビール","anche":"〜も","tu":"あなた",
-"roma":"ローマ","treno":"列車","all'università":"大学に（a + l'）","piedi":"足（a piedi ＝ 徒歩で）","motorino":"スクーター",
-"so":"できる・知っている（私）","ballare":"踊る","cantare":"歌う","sai":"できる・知っている（あなた）","cucinare":"料理する","po'":"少し（un po' ＝ ちょっと）",
-"parlare":"話す","cinese":"中国語","abbastanza":"かなり・まあまあ","bene":"上手に・よく","mio":"私の（男性単数）","padre":"父","sa":"できる・知っている（彼・彼女）",
-"fratello":"弟・兄","suonare":"演奏する・弾く","chitarra":"ギター","guidare":"運転する","cosa":"何（che cosa ＝ 何）","vuoi":"〜したい（あなた）","o":"または・それとも",
-"paola":"パオラ（人名）","vuole":"〜したい（彼・彼女）","libro":"本","per":"〜のために","paolo":"パオロ（人名）","andare":"行く","sciare":"スキーをする",
-"austria":"オーストリア","voglio":"〜したい（私）","cd":"CD","maria":"マリア（人名）","pizza":"ピザ","panino":"パニーノ（サンドイッチ）",
-"grappa":"グラッパ（蒸留酒）","paio":"1足・1組（un paio di ＝ 1足の）","scarpe":"靴（複数）","italia":"イタリア","mia":"私の（女性単数）","sorella":"妹・姉","maglietta":"Tシャツ"
-};
+const quizData=window.ITALIAN_QUIZ_DATA||{questions:[],gloss:{}};
+let questions=quizData.questions.slice();
+const GLOSS=quizData.gloss||{};
 const allQuestions=questions.slice();
 let review={};try{review=JSON.parse(localStorage.getItem('itaReview')||'{}')||{};}catch(e){review={};}
 const el=id=>document.getElementById(id);let index=0,score=0,gaveUp=0,skipped=0,placed=[],bank=[],locked=false,dragId=null,dragStart=null;
@@ -299,7 +232,7 @@ function showAnswer(title,withGloss){
  el('answerTitle').textContent=title;el('answerText').textContent=questions[index][2];
  const g=el('gloss');g.innerHTML='';
  if(withGloss){const seen=new Set(),over=questions[index][3]||{};
-  tokens().forEach(t=>{const word=t.replace(/[.,?!;:]/g,''),key=word.toLowerCase().replace(/’/g,"'");if(seen.has(key))return;seen.add(key);
+  tokens().forEach(t=>{const word=t.replace(/[.,?!;:]/g,''),key=word.toLowerCase().replace(/’/g,"'");if(!key||/^[—–-]+$/.test(key)||seen.has(key))return;seen.add(key);
    const row=document.createElement('div'),b=document.createElement('b'),m=document.createElement('span');b.textContent=word;m.textContent=over[key]||GLOSS[key]||'（意味未登録）';
    const st=document.createElement('button');st.type='button';st.dataset.key=key;st.title='あとで復習する';st.setAttribute('aria-label','復習リストに追加');setStar(st,isMarked(key));
    st.addEventListener('click',()=>{toggleMark(key,word,m.textContent,questions[index][2]);setStar(st,isMarked(key));});
@@ -388,7 +321,37 @@ updateReviewCount();start();
 // 範囲切替・イタリア語から意味を思い出すモード
 let currentRange='all',currentMode='writing',recallQueue=[],recallIndex=0,recallRevealed=false,recallMissedOnly=false;
 let recallRatings={};try{recallRatings=JSON.parse(localStorage.getItem('itaRecallRatings')||'{}')||{};}catch(e){recallRatings={};}
-function questionsForRange(){return allQuestions.filter(q=>currentRange==='old'?Number(q[0])<7:currentRange==='7'?Number(q[0])>=7:true);}
+function buildUnitOptions(){
+ const sel=el('unitSelect');
+ if(!sel||!allQuestions.length)return;
+ const chapters=[...new Set(allQuestions.map(q=>q[0]))];
+ const majors=[...new Set(chapters.map(c=>String(c).split('.')[0]))];
+ const first=chapters[0],last=chapters[chapters.length-1];
+ sel.innerHTML='';
+ const addOpt=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o);};
+ addOpt('all',`全範囲（${first}〜${last}・${allQuestions.length}問）`);
+ if(chapters.some(c=>Number(String(c).split('.')[0])<7)){
+  const oldChs=chapters.filter(c=>Number(String(c).split('.')[0])<7);
+  addOpt('old',`練習${oldChs[0]}〜${oldChs[oldChs.length-1]}`);
+ }
+ majors.filter(m=>Number(m)>=7).forEach(m=>{
+  const chs=chapters.filter(c=>String(c).split('.')[0]===m);
+  const label=chs.length>1?`練習${chs[0]}〜${chs[chs.length-1]}`:`練習${chs[0]}`;
+  addOpt(`major:${m}`,label);
+  if(chs.length>1){
+   chs.forEach(c=>addOpt(`unit:${c}`,`  └ 練習${c} のみ`));
+  }
+ });
+ const foot=el('footerSummary');
+ if(foot)foot.textContent=`収録：練習 ${first}〜${last} の作文・意味確認${allQuestions.length}問`;
+}
+function questionsForRange(){
+ if(currentRange==='old')return allQuestions.filter(q=>Number(String(q[0]).split('.')[0])<7);
+ if(currentRange.startsWith('major:')){const m=currentRange.slice(6);return allQuestions.filter(q=>String(q[0]).split('.')[0]===m);}
+ if(currentRange.startsWith('unit:')){const u=currentRange.slice(5);return allQuestions.filter(q=>String(q[0])===u);}
+ return allQuestions.slice();
+}
+buildUnitOptions();
 function applyRange(){questions=questionsForRange();index=0;score=0;gaveUp=0;skipped=0;el('finish').style.display='none';el('game').style.display='block';start();if(currentMode==='recall')startRecall(false);}
 function setMode(mode){currentMode=mode;const recall=mode==='recall';document.body.classList.toggle('recalling',recall);el('recallPanel').hidden=!recall;el('game').hidden=recall;el('finish').style.display='none';el('writingMode').classList.toggle('primary',!recall);el('recallMode').classList.toggle('primary',recall);if(recall)startRecall(false);else{recallQueue=[];}}
 function startRecall(missedOnly){recallMissedOnly=!!missedOnly;const source=questionsForRange();recallQueue=source.filter(q=>!recallMissedOnly||recallRatings[q[2]]==='missed');recallQueue=shuffle(recallQueue);recallIndex=0;showRecall();}
