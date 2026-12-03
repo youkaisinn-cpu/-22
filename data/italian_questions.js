@@ -44,7 +44,14 @@ const ITALIAN_QUIZ_DATA = {
     ['7.2', '何を食べたいですか？ピザ？パニーノ？ — ピザ。', 'Che cosa vuoi mangiare? Una pizza o un panino? — Una pizza.'],
     ['7.2', 'ラウラはグラッパ（una grappa）を飲みたいです。', 'Laura vuole bere una grappa.'],
     ['7.2', 'イタリアで靴を一足買いたいです。', 'Voglio comprare un paio di scarpe in Italia.'],
-    ['7.2', '妹のためにTシャツを買いたいです。', 'Voglio comprare una maglietta per mia sorella.']
+    ['7.2', '妹のためにTシャツを買いたいです。', 'Voglio comprare una maglietta per mia sorella.'],
+    ['7.3', 'マリアは家に帰る前に、パン屋に行かなければなりません。', 'Maria deve andare al panificio prima di tornare a casa.'],
+    ['7.3', '私はイタリアに行きたいので、イタリア語を勉強しなければなりません。', 'Devo studiare l\'italiano perché voglio andare in Italia.'],
+    ['7.3', '私はケーキを買いに、お菓子屋に行かなければなりません。', 'Devo andare in pasticceria a comprare le paste.'],
+    ['7.3', 'マルコは、図書館に勉強しに行かなくてはいけない。', 'Marco deve andare in biblioteca a studiare.'],
+    ['7.3', 'イタリアに行きたいけど、イタリア語を勉強したくない。', 'Voglio andare in Italia, ma non voglio studiare l\'italiano.'],
+    ['7.3', '父は運転できないので、母が運転しなければいけない。', 'Mio padre non sa guidare, quindi mia madre deve guidare.'],
+    ['7.3', '出かける前に、朝ごはんを食べなくてはいけません。', 'Prima di uscire devo fare colazione.']
   ],
 
   gloss: {
@@ -181,7 +188,21 @@ const ITALIAN_QUIZ_DATA = {
     "italia": "イタリア",
     "mia": "私の（女性単数）",
     "sorella": "妹・姉",
-    "maglietta": "Tシャツ"
+    "maglietta": "Tシャツ",
+    "deve": "〜しなければならない（彼・彼女）",
+    "panificio": "パン屋",
+    "prima": "〜の前に（prima di）",
+    "tornare": "帰る・戻る",
+    "casa": "家",
+    "devo": "〜しなければならない（私）",
+    "perché": "〜なので・なぜなら",
+    "pasticceria": "お菓子屋・ケーキ屋",
+    "paste": "ケーキ・焼き菓子（複数）",
+    "quindi": "だから・したがって",
+    "madre": "母",
+    "uscire": "出かける",
+    "fare": "する（fare colazione ＝ 朝食をとる）",
+    "colazione": "朝ごはん・朝食"
   }
 };
 
