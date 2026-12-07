@@ -23,7 +23,14 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .feedback{min-height:26px;font-weight:700;margin:12px 2px 2px}.good{color:var(--good)}.bad{color:var(--bad)}.answer{background:#f2fbf5;border:1px solid #c5e8d1;border-radius:11px;padding:12px;margin-top:10px;display:none}.answer strong{display:block;margin-bottom:3px}
 [hidden]{display:none!important}
 .hdr-r{display:flex;align-items:center;gap:10px}.btn.small{padding:6px 10px;font-size:13px}
-.reviewing #game,.reviewing #finish,.spelling #game,.spelling #finish,.memoing #game,.memoing #finish,.recalling #game,.recalling #finish{display:none!important}
+.reviewing #game,.reviewing #finish,.reviewing #recallPanel,.spelling #game,.spelling #finish,.spelling #recallPanel,.memoing #game,.memoing #finish,.memoing #recallPanel,.recalling #game,.recalling #finish{display:none!important}
+.recall-sentence{line-height:1.75}
+.recall-word{display:inline;padding:1px 4px;margin:0;border:0;border-bottom:2px dotted #aeb8ff;border-radius:6px;background:transparent;font:inherit;color:inherit;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.recall-word:hover{background:var(--accent-soft)}
+.recall-word.active{background:var(--accent-soft);color:#293aa8;border-bottom-color:var(--accent)}
+.recall-hint{background:#f7f8ff;border:1px solid #d5dcff;border-radius:11px;padding:10px 12px;margin-top:8px;font-size:14px}
+.recall-hint .gloss{display:grid;gap:6px}
+.recall-hint-cap{font-size:12px;color:var(--muted);margin-bottom:4px}
 .gloss span{flex:1}.star{border:0;background:none;cursor:pointer;font-size:22px;line-height:1;color:#b8bfcc;padding:0 4px}.star.on{color:#e0a100}
 .speakrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}.speakrow label{display:flex;align-items:center;gap:5px;cursor:pointer}
 .pen{border:0;background:none;cursor:pointer;font-size:17px;line-height:1;color:var(--muted);padding:0 4px}
@@ -188,7 +195,7 @@ body.matching main>header,body.matching footer{display:none}
 </section>
 
 <section class="panel" id="unitControls"><div class="topline"><span>収録範囲</span><span class="sub">作文・意味確認</span></div><select id="unitSelect" class="btn" aria-label="収録範囲を選択"><option value="all">全範囲（5.1〜7.2）</option><option value="old">練習5.1〜6.5</option><option value="7">練習7.1〜7.2</option></select><div class="controls"><button class="btn primary grow" id="writingMode" type="button">日本語 → イタリア語</button><button class="btn grow" id="recallMode" type="button">イタリア語 → 意味確認</button></div></section>
-<section id="recallPanel" class="panel" hidden><div class="topline"><span id="recallChapter">練習 7.1</span><span id="recallCount">1 / 16</span></div><div class="progress"><div class="bar" id="recallProgress"></div></div><div class="sub">イタリア語</div><div class="prompt" id="recallItalian"></div><div class="controls"><button class="btn primary grow" id="revealMeaning" type="button">日本語の答えを表示</button></div><div class="answer" id="recallAnswer"><strong>日本語の意味</strong><span id="recallJapanese"></span></div><div class="controls"><button class="btn grow" id="recallMissed" type="button">覚えていない</button><button class="btn primary grow" id="recallKnown" type="button">覚えた</button></div><div class="controls"><button class="btn" id="recallOnlyMissed" type="button">覚えていない問題だけ復習</button><button class="btn" id="recallExit" type="button">作文に戻る</button></div><div class="feedback" id="recallFeedback" aria-live="polite"></div></section>
+<section id="recallPanel" class="panel" hidden><div class="topline"><span id="recallChapter">練習 7.1</span><span id="recallCount">1 / 16</span></div><div class="progress"><div class="bar" id="recallProgress"></div></div><div class="sub">イタリア語</div><div class="prompt recall-sentence" id="recallItalian"></div><div class="instructions" id="recallWordGuide">気になる単語をタップすると、その単語の意味だけ確認できます。</div><div class="recall-hint" id="recallWordHint" hidden><div class="recall-hint-cap">選択中の単語（もう一度タップで閉じる）</div><div class="gloss" id="recallWordHintBody"></div></div><div class="controls"><button class="btn primary grow" id="revealMeaning" type="button">日本語の答えを表示</button></div><div class="answer" id="recallAnswer"><strong>日本語の意味</strong><span id="recallJapanese"></span><div class="gloss" id="recallGloss"></div></div><div class="controls"><button class="btn grow" id="recallMissed" type="button">覚えていない</button><button class="btn primary grow" id="recallKnown" type="button">覚えた</button></div><div class="controls"><button class="btn" id="recallOnlyMissed" type="button">覚えていない問題だけ復習</button><button class="btn" id="recallExit" type="button">作文に戻る</button></div><div class="feedback" id="recallFeedback" aria-live="polite"></div></section>
 <section id="game">
   <div class="topline"><span id="chapter">練習 5.1</span><span id="counter">第1問 / 27問</span></div>
   <div class="progress"><div class="bar" id="progress"></div></div>
@@ -228,17 +235,25 @@ function makeWord(w,isPlaced){const x=document.createElement('button');x.type='b
 function start(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}locked=false;placed=[];bank=shuffle(tokens().map((text,id)=>({id,text})));el('chapter').textContent='練習 '+questions[index][0];el('counter').textContent=`第${index+1}問 / ${questions.length}問`;el('prompt').textContent=questions[index][1];el('progress').style.width=(index/questions.length*100)+'%';el('feedback').textContent='まずは単語を並べてみよう。';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=false;el('next').hidden=true;el('check').disabled=false;el('hint').disabled=false;el('reset').disabled=false;render();}
 function check(){if(locked)return;if(placed.length!==tokens().length){message('まだ単語が残っているよ。','bad');return;}const ok=placed.every((w,i)=>w.text===tokens()[i]);if(!ok){message('惜しい！語順をもう一度確認してみよう。','bad');return;}locked=true;score++;message('正解！ Perfetto!','good');showAnswer('正解',true);lockUI();render();}
 function lockUI(){el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;el('rowSub').hidden=true;el('next').hidden=false;el('next').textContent=index===questions.length-1?'結果を見る →':'次の問題へ →';}
+function wordGlossInfo(word,over){const key=word.toLowerCase().replace(/’/g,"'");return{key,meaning:(over&&over[key])||GLOSS[key]||'（意味未登録）'};}
+function makeGlossRow(word,key,meaning,example,from){
+ const row=document.createElement('div'),b=document.createElement('b'),m=document.createElement('span');b.textContent=word;m.textContent=meaning;
+ const st=document.createElement('button');st.type='button';st.dataset.key=key;st.title='あとで復習する';st.setAttribute('aria-label','復習リストに追加');setStar(st,isMarked(key));
+ st.addEventListener('click',()=>{toggleMark(key,word,meaning,example);});
+ const pen=document.createElement('button');pen.type='button';pen.className='pen';pen.textContent='✍';pen.title='この単語のスペル練習';pen.setAttribute('aria-label','この単語のスペル練習');
+ pen.addEventListener('click',()=>startSpell([{key,meaning}],from));
+ row.append(b,m,pen,st);return row;
+}
+function renderGlossList(container,q,from){
+ container.innerHTML='';if(!q)return;
+ const seen=new Set(),over=q[3]||{};
+ q[2].trim().split(/\s+/).forEach(t=>{const word=t.replace(/[.,?!;:]/g,'');const {key,meaning}=wordGlossInfo(word,over);if(!key||/^[—–-]+$/.test(key)||seen.has(key))return;seen.add(key);
+  container.append(makeGlossRow(word,key,meaning,q[2],from));});
+}
 function showAnswer(title,withGloss){
  el('answerTitle').textContent=title;el('answerText').textContent=questions[index][2];
  const g=el('gloss');g.innerHTML='';
- if(withGloss){const seen=new Set(),over=questions[index][3]||{};
-  tokens().forEach(t=>{const word=t.replace(/[.,?!;:]/g,''),key=word.toLowerCase().replace(/’/g,"'");if(!key||/^[—–-]+$/.test(key)||seen.has(key))return;seen.add(key);
-   const row=document.createElement('div'),b=document.createElement('b'),m=document.createElement('span');b.textContent=word;m.textContent=over[key]||GLOSS[key]||'（意味未登録）';
-   const st=document.createElement('button');st.type='button';st.dataset.key=key;st.title='あとで復習する';st.setAttribute('aria-label','復習リストに追加');setStar(st,isMarked(key));
-   st.addEventListener('click',()=>{toggleMark(key,word,m.textContent,questions[index][2]);setStar(st,isMarked(key));});
-   const pen=document.createElement('button');pen.type='button';pen.className='pen';pen.textContent='✍';pen.title='この単語のスペル練習';pen.setAttribute('aria-label','この単語のスペル練習');
-   pen.addEventListener('click',()=>startSpell([{key,meaning:m.textContent}],'game'));
-   row.append(b,m,pen,st);g.append(row);});}
+ if(withGloss)renderGlossList(g,questions[index],'game');
  el('answer').style.display='block';el('speakNote').textContent='';if(el('autoSpeak').checked)speak(questions[index][2],0.9,el('speakNote'));
 }
 function giveup(){if(locked)return;locked=true;gaveUp++;placed=tokens().map((text,id)=>({id,text}));bank=[];message('あきらめた。答えと単語の意味を確認しよう。','');showAnswer('答え',true);lockUI();render();}
@@ -248,8 +263,8 @@ function reset(){if(locked)return;placed=[];bank=shuffle(tokens().map((text,id)=
 function saveReview(){try{localStorage.setItem('itaReview',JSON.stringify(review));}catch(e){}}
 function isMarked(k){return !!review[k];}
 function setStar(st,on){st.className='star'+(on?' on':'');st.textContent=on?'★':'☆';}
-function syncStars(){document.querySelectorAll('#gloss .star').forEach(st=>setStar(st,isMarked(st.dataset.key)));}
-function toggleMark(k,word,meaning,ex){if(review[k])delete review[k];else review[k]={word,meaning,ex,t:Date.now()};saveReview();updateReviewCount();}
+function syncStars(){document.querySelectorAll('.gloss .star').forEach(st=>setStar(st,isMarked(st.dataset.key)));}
+function toggleMark(k,word,meaning,ex){if(review[k])delete review[k];else review[k]={word,meaning,ex,t:Date.now()};saveReview();updateReviewCount();syncStars();}
 function updateReviewCount(){el('reviewBtn').textContent='★ 復習 '+Object.keys(review).length;}
 function renderReview(){
  const list=el('reviewList');list.innerHTML='';
@@ -355,8 +370,35 @@ buildUnitOptions();
 function applyRange(){questions=questionsForRange();index=0;score=0;gaveUp=0;skipped=0;el('finish').style.display='none';el('game').style.display='block';start();if(currentMode==='recall')startRecall(false);}
 function setMode(mode){currentMode=mode;const recall=mode==='recall';document.body.classList.toggle('recalling',recall);el('recallPanel').hidden=!recall;el('game').hidden=recall;el('finish').style.display='none';el('writingMode').classList.toggle('primary',!recall);el('recallMode').classList.toggle('primary',recall);if(recall)startRecall(false);else{recallQueue=[];}}
 function startRecall(missedOnly){recallMissedOnly=!!missedOnly;const source=questionsForRange();recallQueue=source.filter(q=>!recallMissedOnly||recallRatings[q[2]]==='missed');recallQueue=shuffle(recallQueue);recallIndex=0;showRecall();}
-function showRecall(){const q=recallQueue[recallIndex];if(!q){el('recallItalian').textContent=recallMissedOnly?'復習する問題はありません。':'この範囲の問題はありません。';el('recallChapter').textContent='完了';el('recallCount').textContent='0 / 0';el('recallProgress').style.width='100%';el('recallAnswer').style.display='none';el('revealMeaning').disabled=true;el('recallKnown').disabled=true;el('recallMissed').disabled=true;return;}el('recallChapter').textContent='練習 '+q[0];el('recallCount').textContent=(recallIndex+1)+' / '+recallQueue.length;el('recallProgress').style.width=(recallIndex/recallQueue.length*100)+'%';el('recallItalian').textContent=q[2];el('recallJapanese').textContent=q[1];el('recallAnswer').style.display='none';el('revealMeaning').disabled=false;el('recallKnown').disabled=true;el('recallMissed').disabled=true;recallRevealed=false;el('recallFeedback').textContent='意味を思い出してから答えを表示しよう。';}
-function revealRecall(){if(!recallQueue[recallIndex])return;recallRevealed=true;el('recallAnswer').style.display='block';el('recallKnown').disabled=false;el('recallMissed').disabled=false;el('revealMeaning').disabled=true;}
+let recallSelectedBtn=null;
+function clearRecallHint(){if(recallSelectedBtn){recallSelectedBtn.classList.remove('active');recallSelectedBtn=null;}el('recallWordHintBody').innerHTML='';el('recallWordHint').hidden=true;}
+function renderRecallItalian(q){
+ const host=el('recallItalian');host.innerHTML='';clearRecallHint();
+ const over=q[3]||{};
+ const parts=q[2].trim().split(/\s+/);
+ parts.forEach((t,idx)=>{
+  if(idx>0)host.append(document.createTextNode(' '));
+  const m=t.match(/^([.,?!;:]*)(.*?)([.,?!;:]*)$/);
+  const lead=m?m[1]:'',core=m?m[2]:t,trail=m?m[3]:'';
+  const word=core.replace(/[.,?!;:]/g,'');
+  const {key,meaning}=wordGlossInfo(word,over);
+  if(!key||/^[—–-]+$/.test(key)){host.append(document.createTextNode(t));return;}
+  if(lead)host.append(document.createTextNode(lead));
+  const btn=document.createElement('button');btn.type='button';btn.className='recall-word';btn.textContent=core;btn.title='タップして意味を確認';
+  btn.addEventListener('click',()=>{
+   if(recallSelectedBtn===btn){clearRecallHint();return;}
+   if(recallSelectedBtn)recallSelectedBtn.classList.remove('active');
+   recallSelectedBtn=btn;btn.classList.add('active');
+   const body=el('recallWordHintBody');body.innerHTML='';
+   body.append(makeGlossRow(word,key,meaning,q[2],'recall'));
+   el('recallWordHint').hidden=false;
+  });
+  host.append(btn);
+  if(trail)host.append(document.createTextNode(trail));
+ });
+}
+function showRecall(){const q=recallQueue[recallIndex];if(!q){clearRecallHint();el('recallWordGuide').hidden=true;el('recallGloss').innerHTML='';el('recallItalian').textContent=recallMissedOnly?'復習する問題はありません。':'この範囲の問題はありません。';el('recallChapter').textContent='完了';el('recallCount').textContent='0 / 0';el('recallProgress').style.width='100%';el('recallAnswer').style.display='none';el('revealMeaning').disabled=true;el('recallKnown').disabled=true;el('recallMissed').disabled=true;return;}el('recallWordGuide').hidden=false;el('recallChapter').textContent='練習 '+q[0];el('recallCount').textContent=(recallIndex+1)+' / '+recallQueue.length;el('recallProgress').style.width=(recallIndex/recallQueue.length*100)+'%';renderRecallItalian(q);el('recallJapanese').textContent=q[1];el('recallGloss').innerHTML='';el('recallAnswer').style.display='none';el('revealMeaning').disabled=false;el('recallKnown').disabled=true;el('recallMissed').disabled=true;recallRevealed=false;el('recallFeedback').textContent='意味を思い出してから答えを表示しよう。';}
+function revealRecall(){const q=recallQueue[recallIndex];if(!q)return;recallRevealed=true;clearRecallHint();renderGlossList(el('recallGloss'),q,'recall');el('recallAnswer').style.display='block';el('recallKnown').disabled=false;el('recallMissed').disabled=false;el('revealMeaning').disabled=true;}
 function rateRecall(rating){if(!recallRevealed||!recallQueue[recallIndex])return;recallRatings[recallQueue[recallIndex][2]]=rating;try{localStorage.setItem('itaRecallRatings',JSON.stringify(recallRatings));}catch(e){}recallIndex++;showRecall();}
 el('unitSelect').addEventListener('change',()=>{currentRange=el('unitSelect').value;applyRange();});
 el('writingMode').addEventListener('click',()=>setMode('writing'));
