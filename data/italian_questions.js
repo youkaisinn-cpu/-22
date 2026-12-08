@@ -1,5 +1,7 @@
 // イタリア語作文ゲーム 問題・語彙データ
-// 問題形式: [課番号, 日本語訳, イタリア語正解文, (任意)文脈限定の意味上書きオブジェクトまたはnull, (任意)出題モード('writing'|'recall'|'both')]
+// 問題形式: [課番号, 日本語訳, イタリア語正解文, (任意)文脈限定の意味上書きオブジェクトまたはnull, 出題モード('recall'|'writing')]
+// ※ 出題モードは必ず分離して指定すること: 'recall' = イタリア語→意味確認（伊→日）, 'writing' = 日本語→イタリア語（作文）
+// ※ 詳細ルールはリポジトリ直下の AGENTS.md / README.md を参照。追加後は `node scripts/validate.js` で検証する。
 const ITALIAN_QUIZ_DATA = {
   questions: [
     ['5.1', '私はバレーボールが好きです。', 'Mi piace la pallavolo.', null, 'writing'],
