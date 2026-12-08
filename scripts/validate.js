@@ -19,11 +19,11 @@ const missingGloss = new Map();
 
 data.questions.forEach((q, idx) => {
   const num = idx + 1;
-  if (!Array.isArray(q) || q.length < 3 || q.length > 4) {
-    errors.push(`問題#${num}: 配列長は3または4である必要があります`);
+  if (!Array.isArray(q) || q.length < 3 || q.length > 5) {
+    errors.push(`問題#${num}: 配列長は3〜5である必要があります`);
     return;
   }
-  const [chapter, ja, it, override] = q;
+  const [chapter, ja, it, override, mode] = q;
   if (typeof chapter !== "string" || !chapter.trim()) {
     errors.push(`問題#${num}: 課番号が空または文字列ではありません`);
   }
@@ -34,8 +34,11 @@ data.questions.forEach((q, idx) => {
     errors.push(`問題#${num}: イタリア語文が空または文字列ではありません`);
     return;
   }
-  if (override !== undefined && (typeof override !== "object" || override === null || Array.isArray(override))) {
-    errors.push(`問題#${num}: 第4要素(override)はオブジェクトである必要があります`);
+  if (override !== undefined && override !== null && (typeof override !== "object" || Array.isArray(override))) {
+    errors.push(`問題#${num}: 第4要素(override)はオブジェクトまたはnullである必要があります`);
+  }
+  if (mode !== undefined && !["writing", "recall", "both"].includes(mode)) {
+    errors.push(`問題#${num}: 第5要素(mode)は 'writing' / 'recall' / 'both' のいずれかである必要があります`);
   }
 
   const over = override || {};
@@ -84,6 +87,8 @@ if (errors.length > 0 || missingGloss.size > 0) {
 }
 
 const chapters = [...new Set(data.questions.map((q) => q[0]))];
+const writingCount = data.questions.filter((q) => !q[4] || q[4] === "writing" || q[4] === "both").length;
+const recallCount = data.questions.filter((q) => !q[4] || q[4] === "recall" || q[4] === "both").length;
 console.log(
-  `OK: 問題 ${data.questions.length} 件（課: ${chapters[0]}〜${chapters[chapters.length - 1]} / 全${chapters.length}課）、GLOSS ${Object.keys(data.gloss).length} 語、未登録単語 0 件、index.html 構文OK`
+  `OK: 問題 ${data.questions.length} 件（作文 ${writingCount} 問 / 意味確認 ${recallCount} 問、課: ${chapters[0]}〜${chapters[chapters.length - 1]} / 全${chapters.length}課）、GLOSS ${Object.keys(data.gloss).length} 語、未登録単語 0 件、index.html 構文OK`
 );

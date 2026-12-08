@@ -232,7 +232,7 @@ function render(){
  el('score').textContent=`正解 ${score} / ${questions.length}`;
 }
 function makeWord(w,isPlaced){const x=document.createElement('button');x.type='button';x.className='word'+(isPlaced?' placed':'');x.textContent=w.text;x.draggable=false;x.addEventListener('pointerdown',e=>{if(locked)return;dragId=w.id;dragStart={x:e.clientX,y:e.clientY,from:isPlaced};x.setPointerCapture?.(e.pointerId);});x.addEventListener('pointerup',e=>{if(dragId!==w.id)return;const target=document.elementFromPoint(e.clientX,e.clientY);if(isPlaced){const zr=el('zone').getBoundingClientRect();const moved=Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>8;const outside=e.clientX<zr.left||e.clientX>zr.right||e.clientY<zr.top||e.clientY>zr.bottom;if(!moved||outside){const k=placed.findIndex(a=>a.id===w.id);if(k>=0){placed.splice(k,1);bank.push(w);}}}else{const rect=el('zone').getBoundingClientRect();const dropped=e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;const moved=Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>8;if(dropped||!moved){const k=bank.findIndex(a=>a.id===w.id);if(k>=0){bank.splice(k,1);placed.push(w);}}}dragId=null;dragStart=null;render();});return x;}
-function start(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}locked=false;placed=[];bank=shuffle(tokens().map((text,id)=>({id,text})));el('chapter').textContent='練習 '+questions[index][0];el('counter').textContent=`第${index+1}問 / ${questions.length}問`;el('prompt').textContent=questions[index][1];el('progress').style.width=(index/questions.length*100)+'%';el('feedback').textContent='まずは単語を並べてみよう。';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=false;el('next').hidden=true;el('check').disabled=false;el('hint').disabled=false;el('reset').disabled=false;render();}
+function start(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}locked=false;placed=[];if(!questions.length){bank=[];el('chapter').textContent='完了';el('counter').textContent='0 / 0';el('prompt').textContent='この範囲の問題はありません。';el('progress').style.width='100%';el('feedback').textContent='';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=true;el('next').hidden=true;el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;render();return;}bank=shuffle(tokens().map((text,id)=>({id,text})));el('chapter').textContent='練習 '+questions[index][0];el('counter').textContent=`第${index+1}問 / ${questions.length}問`;el('prompt').textContent=questions[index][1];el('progress').style.width=(index/questions.length*100)+'%';el('feedback').textContent='まずは単語を並べてみよう。';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=false;el('next').hidden=true;el('check').disabled=false;el('hint').disabled=false;el('reset').disabled=false;render();}
 function check(){if(locked)return;if(placed.length!==tokens().length){message('まだ単語が残っているよ。','bad');return;}const ok=placed.every((w,i)=>w.text===tokens()[i]);if(!ok){message('惜しい！語順をもう一度確認してみよう。','bad');return;}locked=true;score++;message('正解！ Perfetto!','good');showAnswer('正解',true);lockUI();render();}
 function lockUI(){el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;el('rowSub').hidden=true;el('next').hidden=false;el('next').textContent=index===questions.length-1?'結果を見る →':'次の問題へ →';}
 function wordGlossInfo(word,over){const key=word.toLowerCase().replace(/’/g,"'");return{key,meaning:(over&&over[key])||GLOSS[key]||'（意味未登録）'};}
@@ -333,44 +333,62 @@ function closeTestMemo(){el('testMemo').hidden=true;document.body.classList.remo
 el('memoBtn').addEventListener('click',()=>{if(el('testMemo').hidden)openTestMemo();else closeTestMemo();});
 el('memoClose').addEventListener('click',closeTestMemo);
 el('memoSave').addEventListener('click',()=>{try{localStorage.setItem('itaTestMemo',el('testMemoText').value);el('memoStatus').textContent='保存しました。';}catch(e){el('memoStatus').textContent='保存できませんでした。';}});
-updateReviewCount();start();
+updateReviewCount();
 
 // 範囲切替・イタリア語から意味を思い出すモード
 let currentRange='all',currentMode='writing',recallQueue=[],recallIndex=0,recallRevealed=false,recallMissedOnly=false;
 let recallRatings={};try{recallRatings=JSON.parse(localStorage.getItem('itaRecallRatings')||'{}')||{};}catch(e){recallRatings={};}
+function matchesMode(q,mode){const m=q[4]||'both';return m==='both'||m===mode;}
+function questionsForMode(mode){return allQuestions.filter(q=>matchesMode(q,mode));}
 function buildUnitOptions(){
  const sel=el('unitSelect');
  if(!sel||!allQuestions.length)return;
- const chapters=[...new Set(allQuestions.map(q=>q[0]))];
+ const modeQs=questionsForMode(currentMode);
+ const chapters=[...new Set(modeQs.map(q=>q[0]))];
  const majors=[...new Set(chapters.map(c=>String(c).split('.')[0]))];
- const first=chapters[0],last=chapters[chapters.length-1];
  sel.innerHTML='';
- const addOpt=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o);};
- addOpt('all',`全範囲（${first}〜${last}・${allQuestions.length}問）`);
- if(chapters.some(c=>Number(String(c).split('.')[0])<7)){
-  const oldChs=chapters.filter(c=>Number(String(c).split('.')[0])<7);
-  addOpt('old',`練習${oldChs[0]}〜${oldChs[oldChs.length-1]}`);
- }
- majors.filter(m=>Number(m)>=7).forEach(m=>{
-  const chs=chapters.filter(c=>String(c).split('.')[0]===m);
-  const label=chs.length>1?`練習${chs[0]}〜${chs[chs.length-1]}`:`練習${chs[0]}`;
-  addOpt(`major:${m}`,label);
-  if(chs.length>1){
-   chs.forEach(c=>addOpt(`unit:${c}`,`  └ 練習${c} のみ`));
+ const valid=new Set();
+ const addOpt=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;sel.append(o);valid.add(value);};
+ if(chapters.length){
+  const first=chapters[0],last=chapters[chapters.length-1];
+  addOpt('all',`全範囲（${first}〜${last}・${modeQs.length}問）`);
+  if(chapters.some(c=>Number(String(c).split('.')[0])<7)){
+   const oldChs=chapters.filter(c=>Number(String(c).split('.')[0])<7);
+   const oldCount=modeQs.filter(q=>Number(String(q[0]).split('.')[0])<7).length;
+   addOpt('old',`練習${oldChs[0]}〜${oldChs[oldChs.length-1]}（${oldCount}問）`);
   }
- });
+  majors.filter(m=>Number(m)>=7).forEach(m=>{
+   const chs=chapters.filter(c=>String(c).split('.')[0]===m);
+   const mCount=modeQs.filter(q=>String(q[0]).split('.')[0]===m).length;
+   const label=chs.length>1?`練習${chs[0]}〜${chs[chs.length-1]}（${mCount}問）`:`練習${chs[0]}（${mCount}問）`;
+   addOpt(`major:${m}`,label);
+   if(chs.length>1){
+    chs.forEach(c=>{
+     const uCount=modeQs.filter(q=>String(q[0])===c).length;
+     addOpt(`unit:${c}`,`  └ 練習${c} のみ（${uCount}問）`);
+    });
+   }
+  });
+ }else{
+  addOpt('all','全範囲（0問）');
+ }
+ if(!valid.has(currentRange))currentRange='all';
+ sel.value=currentRange;
+ const allChs=[...new Set(allQuestions.map(q=>q[0]))];
+ const wCount=questionsForMode('writing').length,rCount=questionsForMode('recall').length;
  const foot=el('footerSummary');
- if(foot)foot.textContent=`収録：練習 ${first}〜${last} の作文・意味確認${allQuestions.length}問`;
+ if(foot&&allChs.length)foot.textContent=`収録：練習 ${allChs[0]}〜${allChs[allChs.length-1]}（作文${wCount}問・意味確認${rCount}問）`;
 }
-function questionsForRange(){
- if(currentRange==='old')return allQuestions.filter(q=>Number(String(q[0]).split('.')[0])<7);
- if(currentRange.startsWith('major:')){const m=currentRange.slice(6);return allQuestions.filter(q=>String(q[0]).split('.')[0]===m);}
- if(currentRange.startsWith('unit:')){const u=currentRange.slice(5);return allQuestions.filter(q=>String(q[0])===u);}
- return allQuestions.slice();
+function questionsForRange(mode=currentMode){
+ const base=questionsForMode(mode);
+ if(currentRange==='old')return base.filter(q=>Number(String(q[0]).split('.')[0])<7);
+ if(currentRange.startsWith('major:')){const m=currentRange.slice(6);return base.filter(q=>String(q[0]).split('.')[0]===m);}
+ if(currentRange.startsWith('unit:')){const u=currentRange.slice(5);return base.filter(q=>String(q[0])===u);}
+ return base.slice();
 }
-buildUnitOptions();
-function applyRange(){questions=questionsForRange();index=0;score=0;gaveUp=0;skipped=0;el('finish').style.display='none';el('game').style.display='block';start();if(currentMode==='recall')startRecall(false);}
-function setMode(mode){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}currentMode=mode;const recall=mode==='recall';document.body.classList.toggle('recalling',recall);el('recallPanel').hidden=!recall;el('game').hidden=recall;el('finish').style.display='none';el('writingMode').classList.toggle('primary',!recall);el('recallMode').classList.toggle('primary',recall);if(recall)startRecall(false);else{recallQueue=[];}}
+function applyRange(){if(currentMode==='recall'){startRecall(false);return;}questions=questionsForRange('writing');index=0;score=0;gaveUp=0;skipped=0;el('finish').style.display='none';el('game').style.display='block';start();}
+function setMode(mode){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}currentMode=mode;const recall=mode==='recall';document.body.classList.toggle('recalling',recall);el('recallPanel').hidden=!recall;el('game').hidden=recall;el('finish').style.display='none';el('writingMode').classList.toggle('primary',!recall);el('recallMode').classList.toggle('primary',recall);buildUnitOptions();if(recall)startRecall(false);else{recallQueue=[];applyRange();}}
+buildUnitOptions();applyRange();
 function startRecall(missedOnly){recallMissedOnly=!!missedOnly;const source=questionsForRange();recallQueue=source.filter(q=>!recallMissedOnly||recallRatings[q[2]]==='missed');recallQueue=shuffle(recallQueue);recallIndex=0;showRecall();}
 let recallSelectedBtn=null;
 function clearRecallHint(){if(recallSelectedBtn){recallSelectedBtn.classList.remove('active');recallSelectedBtn=null;}el('recallWordHintBody').innerHTML='';el('recallWordHint').hidden=true;}
