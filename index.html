@@ -326,8 +326,24 @@ el('spellSpeak').addEventListener('click',()=>speak(spellTarget(spell.queue[spel
 ['à','è','é','ì','ò','ù'].forEach(ch=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=ch;b.addEventListener('click',()=>{const i=el('spellInput');if(i.disabled)return;i.setRangeText(ch,i.selectionStart,i.selectionEnd,'end');i.focus();});el('accents').append(b);});
 document.addEventListener('keydown',e=>{if(el('spell').hidden||e.key!=='Enter'||e.isComposing||e.keyCode===229||(e.target.tagName==='BUTTON'))return;e.preventDefault();spell.locked?nextSpell():checkSpell();});
 // テストメモ：初期メモを用意し、編集内容はこの端末のブラウザに保存する
-const defaultTestMemo='・sapere がテストに出る';
-function loadTestMemo(){try{return localStorage.getItem('itaTestMemo') ?? defaultTestMemo;}catch(e){return defaultTestMemo;}}
+const defaultTestMemo='・sapere がテストに出る\n・ieri（いえーり／昨日）がテストに出る';
+const seedTestMemos=[{id:'ieri',line:'・ieri（いえーり／昨日）がテストに出る'}];
+function loadTestMemo(){
+ try{
+  let text=localStorage.getItem('itaTestMemo');
+  if(text===null)return defaultTestMemo;
+  let seeded=[];try{seeded=JSON.parse(localStorage.getItem('itaTestMemoSeeded')||'[]');if(!Array.isArray(seeded))seeded=[];}catch(e){seeded=[];}
+  let changed=false;
+  seedTestMemos.forEach(item=>{
+   if(!seeded.includes(item.id)){
+    if(!text.includes(item.id))text=(text.trimEnd()?text.trimEnd()+'\n':'')+item.line;
+    seeded.push(item.id);changed=true;
+   }
+  });
+  if(changed){localStorage.setItem('itaTestMemo',text);localStorage.setItem('itaTestMemoSeeded',JSON.stringify(seeded));}
+  return text;
+ }catch(e){return defaultTestMemo;}
+}
 function openTestMemo(){el('testMemoText').value=loadTestMemo();el('memoStatus').textContent='';el('testMemo').hidden=false;el('review').hidden=true;el('spell').hidden=true;document.body.classList.remove('reviewing','spelling');document.body.classList.add('memoing');}
 function closeTestMemo(){el('testMemo').hidden=true;document.body.classList.remove('memoing');}
 el('memoBtn').addEventListener('click',()=>{if(el('testMemo').hidden)openTestMemo();else closeTestMemo();});
