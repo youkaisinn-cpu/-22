@@ -70,7 +70,7 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
 #matchSpellPanel .spellrow input{font-size:20px}.spell-words{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 10px;align-items:flex-end}.spell-word{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;min-width:0}.spell-word .prefix{font-size:21px;font-weight:800;color:#293aa8;background:var(--accent-soft);border-radius:7px;padding:4px 7px}.spell-word input{width:clamp(76px,22vw,150px);min-width:0;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:7px 4px;font:700 20px system-ui;color:var(--ink);background:transparent;outline:none}.spell-word input:focus{border-color:var(--accent)}.spell-symbol{font-size:21px;font-weight:750;white-space:pre-wrap}.spell-word small{display:block;color:var(--muted);font-size:10px;text-align:center}
 #matchSpellFinish{text-align:center;padding:18px 8px}
 /* 小テスト③ マッチングゲーム */
-body.matching main>header,body.matching footer{display:none}
+body.matching main>header,body.matching footer,body.matching #unitControls,body.matching #recallPanel{display:none!important}
 #matchGame{max-width:760px;margin:0 auto;padding:18px 16px 36px}
 .match-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .match-title{font-size:clamp(22px,4vw,28px);font-weight:850;margin:0}
@@ -232,8 +232,8 @@ function render(){
  el('score').textContent=`正解 ${score} / ${questions.length}`;
 }
 function makeWord(w,isPlaced){const x=document.createElement('button');x.type='button';x.className='word'+(isPlaced?' placed':'');x.textContent=w.text;x.draggable=false;x.addEventListener('pointerdown',e=>{if(locked)return;dragId=w.id;dragStart={x:e.clientX,y:e.clientY,from:isPlaced};x.setPointerCapture?.(e.pointerId);});x.addEventListener('pointerup',e=>{if(dragId!==w.id)return;const target=document.elementFromPoint(e.clientX,e.clientY);if(isPlaced){const zr=el('zone').getBoundingClientRect();const moved=Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>8;const outside=e.clientX<zr.left||e.clientX>zr.right||e.clientY<zr.top||e.clientY>zr.bottom;if(!moved||outside){const k=placed.findIndex(a=>a.id===w.id);if(k>=0){placed.splice(k,1);bank.push(w);}}}else{const rect=el('zone').getBoundingClientRect();const dropped=e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;const moved=Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>8;if(dropped||!moved){const k=bank.findIndex(a=>a.id===w.id);if(k>=0){bank.splice(k,1);placed.push(w);}}}dragId=null;dragStart=null;render();});return x;}
-function start(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}locked=false;placed=[];if(!questions.length){bank=[];el('chapter').textContent='完了';el('counter').textContent='0 / 0';el('prompt').textContent='この範囲の問題はありません。';el('progress').style.width='100%';el('feedback').textContent='';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=true;el('next').hidden=true;el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;render();return;}bank=shuffle(tokens().map((text,id)=>({id,text})));el('chapter').textContent='練習 '+questions[index][0];el('counter').textContent=`第${index+1}問 / ${questions.length}問`;el('prompt').textContent=questions[index][1];el('progress').style.width=(index/questions.length*100)+'%';el('feedback').textContent='まずは単語を並べてみよう。';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=false;el('next').hidden=true;el('check').disabled=false;el('hint').disabled=false;el('reset').disabled=false;render();}
-function check(){if(locked)return;if(placed.length!==tokens().length){message('まだ単語が残っているよ。','bad');return;}const ok=placed.every((w,i)=>w.text===tokens()[i]);if(!ok){message('惜しい！語順をもう一度確認してみよう。','bad');return;}locked=true;score++;message('正解！ Perfetto!','good');showAnswer('正解',true);lockUI();render();}
+function start(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}locked=false;placed=[];if(!questions.length){bank=[];el('chapter').textContent='完了';el('counter').textContent='0 / 0';el('prompt').textContent='この範囲の問題はありません。';el('progress').style.width='100%';el('feedback').textContent='';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=true;el('next').hidden=true;el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;render();persistState();return;}bank=shuffle(tokens().map((text,id)=>({id,text})));el('chapter').textContent='練習 '+questions[index][0];el('counter').textContent=`第${index+1}問 / ${questions.length}問`;el('prompt').textContent=questions[index][1];el('progress').style.width=(index/questions.length*100)+'%';el('feedback').textContent='まずは単語を並べてみよう。';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=false;el('next').hidden=true;el('check').disabled=false;el('hint').disabled=false;el('reset').disabled=false;render();persistState();}
+function check(){if(locked)return;if(placed.length!==tokens().length){message('まだ単語が残っているよ。','bad');return;}const ok=placed.every((w,i)=>w.text===tokens()[i]);if(!ok){message('惜しい！語順をもう一度確認してみよう。','bad');return;}locked=true;score++;message('正解！ Perfetto!','good');showAnswer('正解',true);lockUI();render();persistState();}
 function lockUI(){el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;el('rowSub').hidden=true;el('next').hidden=false;el('next').textContent=index===questions.length-1?'結果を見る →':'次の問題へ →';}
 function wordGlossInfo(word,over){const key=word.toLowerCase().replace(/’/g,"'");return{key,meaning:(over&&over[key])||GLOSS[key]||'（意味未登録）'};}
 function makeGlossRow(word,key,meaning,example,from){
@@ -258,7 +258,7 @@ function showAnswer(title,withGloss){
  if(withGloss)renderGlossList(g,questions[index],'game');
  el('answer').style.display='block';el('speakNote').textContent='';if(el('autoSpeak').checked)speak(questions[index][2],0.9,el('speakNote'));
 }
-function giveup(){if(locked)return;locked=true;gaveUp++;placed=tokens().map((text,id)=>({id,text}));bank=[];message('あきらめた。答えと単語の意味を確認しよう。','');showAnswer('答え',true);lockUI();render();}
+function giveup(){if(locked)return;locked=true;gaveUp++;placed=tokens().map((text,id)=>({id,text}));bank=[];message('あきらめた。答えと単語の意味を確認しよう。','');showAnswer('答え',true);lockUI();render();persistState();}
 function message(t,c){el('feedback').textContent=t;el('feedback').className='feedback '+c;}
 function hint(){if(locked||bank.length===0)return;const expected=tokens()[placed.length];const k=bank.findIndex(w=>w.text===expected);if(k>=0){placed.push(bank.splice(k,1)[0]);message('ヒント：次の単語を置いたよ。','');render();}}
 function reset(){if(locked)return;placed=[];bank=shuffle(tokens().map((text,id)=>({id,text})));message('並べ直そう。','');render();}
@@ -310,7 +310,7 @@ function checkSpell(){
 function giveupSpell(){if(spell.locked)return;spellMsg('答え：'+spellTarget(spell.queue[spell.i]),'');lockSpell();}
 function nextSpell(){if(!spell.locked)return;spell.i++;if(spell.i>=spell.queue.length)exitSpell();else showSpell();}
 function exitSpell(){el('spell').hidden=true;document.body.classList.remove('spelling');try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}if(spell.from==='review')openReview();}
-function advance(){if(index===questions.length-1){el('game').style.display='none';el('finish').style.display='block';el('result').textContent=`正解 ${score} / ${questions.length}（あきらめ ${gaveUp}・スキップ ${skipped}）`;el('progress').style.width='100%';return;}index++;start();}
+function advance(){if(index===questions.length-1){el('game').style.display='none';el('finish').style.display='block';el('result').textContent=`正解 ${score} / ${questions.length}（あきらめ ${gaveUp}・スキップ ${skipped}）`;el('progress').style.width='100%';persistState();return;}index++;start();}
 function next(){if(!locked)return;advance();}
 function skip(){if(locked)return;skipped++;advance();}
 function again(){index=0;score=0;gaveUp=0;skipped=0;el('finish').style.display='none';el('game').style.display='block';start();}
@@ -337,6 +337,31 @@ updateReviewCount();
 
 // 範囲切替・イタリア語から意味を思い出すモード
 let currentRange='all',currentMode='writing',recallQueue=[],recallIndex=0,recallRevealed=false,recallMissedOnly=false;
+let activeScreen='home',matchMode='pair',stateReady=false;
+const STATE_KEY='itaQuizStateV1';
+function readCookie(name){try{const m=document.cookie.match(new RegExp('(?:^|;\\s*)'+name+'=([^;]*)'));return m?decodeURIComponent(m[1]):null;}catch(e){return null;}}
+function writeCookie(name,val){try{document.cookie=name+'='+encodeURIComponent(val)+'; max-age=15552000; path=/; SameSite=Lax';}catch(e){}}
+function loadSavedState(){try{const raw=localStorage.getItem(STATE_KEY)||readCookie(STATE_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
+function persistState(){
+ if(!stateReady)return;
+ const wDone=el('finish').style.display==='block';
+ const wi=locked?index+1:index;
+ const rq=recallQueue.map(q=>allQuestions.indexOf(q)).filter(i=>i>=0);
+ const msi=matchSpellLocked?matchSpellIndex+1:matchSpellIndex;
+ const data={
+  sc:activeScreen,r:currentRange,m:currentMode,
+  w:(!wDone&&questions.length&&wi>=0&&wi<questions.length)?{i:wi,s:score,g:gaveUp,k:skipped}:null,
+  rq:(rq.length&&recallIndex>=0&&recallIndex<rq.length)?rq:null,
+  ri:(rq.length&&recallIndex>=0&&recallIndex<rq.length)?recallIndex:0,
+  rm:recallMissedOnly?1:0,
+  mm:matchMode,
+  mp:(matchEnglishOrder.length===matchPairs.length&&matchFound.size<matchPairs.length)?{e:matchEnglishOrder,j:matchJapaneseOrder,f:[...matchFound],t:matchTries}:null,
+  ms:(matchSpellOrder.length===matchPairs.length&&msi>=0&&msi<matchSpellOrder.length)?{o:matchSpellOrder,i:msi,c:matchSpellCorrect}:null
+ };
+ const raw=JSON.stringify(data);
+ try{localStorage.setItem(STATE_KEY,raw);}catch(e){}
+ writeCookie(STATE_KEY,raw);
+}
 let recallRatings={};try{recallRatings=JSON.parse(localStorage.getItem('itaRecallRatings')||'{}')||{};}catch(e){recallRatings={};}
 function matchesMode(q,mode){const m=q[4]||'both';return m==='both'||m===mode;}
 function questionsForMode(mode){return allQuestions.filter(q=>matchesMode(q,mode));}
@@ -417,7 +442,7 @@ function renderRecallItalian(q){
   if(trail)host.append(document.createTextNode(trail));
  });
 }
-function showRecall(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}el('recallSpeakNote').textContent='';const q=recallQueue[recallIndex];if(!q){clearRecallHint();el('recallWordGuide').hidden=true;el('recallSpeakRow').hidden=true;el('recallGloss').innerHTML='';el('recallItalian').textContent=recallMissedOnly?'復習する問題はありません。':'この範囲の問題はありません。';el('recallChapter').textContent='完了';el('recallCount').textContent='0 / 0';el('recallProgress').style.width='100%';el('recallAnswer').style.display='none';el('revealMeaning').disabled=true;el('recallKnown').disabled=true;el('recallMissed').disabled=true;return;}el('recallWordGuide').hidden=false;el('recallSpeakRow').hidden=false;el('recallChapter').textContent='練習 '+q[0];el('recallCount').textContent=(recallIndex+1)+' / '+recallQueue.length;el('recallProgress').style.width=(recallIndex/recallQueue.length*100)+'%';renderRecallItalian(q);el('recallJapanese').textContent=q[1];el('recallGloss').innerHTML='';el('recallAnswer').style.display='none';el('revealMeaning').disabled=false;el('recallKnown').disabled=true;el('recallMissed').disabled=true;recallRevealed=false;el('recallFeedback').textContent='意味を思い出してから答えを表示しよう。';if(el('recallAutoSpeak').checked)speak(q[2],0.9,el('recallSpeakNote'));}
+function showRecall(silent){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}el('recallSpeakNote').textContent='';const q=recallQueue[recallIndex];if(!q){clearRecallHint();el('recallWordGuide').hidden=true;el('recallSpeakRow').hidden=true;el('recallGloss').innerHTML='';el('recallItalian').textContent=recallMissedOnly?'復習する問題はありません。':'この範囲の問題はありません。';el('recallChapter').textContent='完了';el('recallCount').textContent='0 / 0';el('recallProgress').style.width='100%';el('recallAnswer').style.display='none';el('revealMeaning').disabled=true;el('recallKnown').disabled=true;el('recallMissed').disabled=true;persistState();return;}el('recallWordGuide').hidden=false;el('recallSpeakRow').hidden=false;el('recallChapter').textContent='練習 '+q[0];el('recallCount').textContent=(recallIndex+1)+' / '+recallQueue.length;el('recallProgress').style.width=(recallIndex/recallQueue.length*100)+'%';renderRecallItalian(q);el('recallJapanese').textContent=q[1];el('recallGloss').innerHTML='';el('recallAnswer').style.display='none';el('revealMeaning').disabled=false;el('recallKnown').disabled=true;el('recallMissed').disabled=true;recallRevealed=false;el('recallFeedback').textContent='意味を思い出してから答えを表示しよう。';if(!silent&&el('recallAutoSpeak').checked)speak(q[2],0.9,el('recallSpeakNote'));persistState();}
 function revealRecall(){const q=recallQueue[recallIndex];if(!q)return;recallRevealed=true;clearRecallHint();renderGlossList(el('recallGloss'),q,'recall');el('recallAnswer').style.display='block';el('recallKnown').disabled=false;el('recallMissed').disabled=false;el('revealMeaning').disabled=true;}
 function rateRecall(rating){if(!recallRevealed||!recallQueue[recallIndex])return;recallRatings[recallQueue[recallIndex][2]]=rating;try{localStorage.setItem('itaRecallRatings',JSON.stringify(recallRatings));}catch(e){}recallIndex++;showRecall();}
 el('recallSpeak').addEventListener('click',()=>{const q=recallQueue[recallIndex];if(q)speak(q[2],0.9,el('recallSpeakNote'));});
@@ -457,6 +482,7 @@ function matchShuffleOnly(){
  el('matchFeedback').textContent='カードを並び替えたよ。続きから選ぼう。';
  el('matchFeedback').className='match-feedback';
  matchRender();
+ persistState();
 }
 function matchStart(){
  if(matchWrongTimer){clearTimeout(matchWrongTimer);matchWrongTimer=null;}
@@ -466,6 +492,7 @@ function matchStart(){
  el('matchResult').style.display='none';el('matchProgress').textContent='正解 0 / 10';el('matchAttempts').textContent='挑戦 0回';
  el('matchFeedback').textContent='まずは英語を1枚選ぼう。';el('matchFeedback').className='match-feedback';
  matchRender();
+ persistState();
 }
 function matchRender(){
  const en=el('matchEnglish'),ja=el('matchJapanese');en.innerHTML='';ja.innerHTML='';
@@ -501,6 +528,7 @@ function matchChoose(i,side){
    if(matchWrongTimer)clearTimeout(matchWrongTimer);
    matchWrongTimer=setTimeout(()=>{matchSelectedEnglish=null;matchSelectedJapanese=null;matchWrongTimer=null;matchRender();el('matchFeedback').textContent='もう一度組み合わせてみよう。';el('matchFeedback').className='match-feedback';},650);
   }
+  persistState();
  }
 }
 
@@ -525,6 +553,7 @@ function matchSpellShow(){
  el('matchSpellFeedback').textContent='最初の文字に続けて入力しよう。';el('matchSpellFeedback').className='match-feedback';
  el('matchSpellNote').textContent='';
  el('matchSpellCheck').hidden=false;el('matchSpellHint').hidden=false;el('matchSpellAnswer').hidden=false;el('matchSpellNext').hidden=true;
+ persistState();
 }
 const matchSpellFavoriteKey='englishQuiz3SpellFavorites';
 function matchSpellGetFavorites(){
@@ -591,6 +620,7 @@ function matchSpellLock(message,good){
  el('matchSpellFeedback').textContent=message;el('matchSpellFeedback').className='match-feedback '+(good?'good':'bad');
  el('matchSpellCheck').hidden=true;el('matchSpellHint').hidden=true;el('matchSpellAnswer').hidden=true;el('matchSpellNext').hidden=false;
  el('matchSpellNext').textContent=matchSpellIndex===matchSpellOrder.length-1?'結果を見る →':'次へ →';
+ persistState();
 }
 function matchSpellCheckAnswer(){
  if(matchSpellLocked)return;
@@ -615,23 +645,31 @@ function matchSpellNextQuestion(){
   el('matchSpellCount').textContent='終了';
   el('matchSpellResult').textContent='10問中 '+matchSpellCorrect+'問正解！';
   el('matchSpellFinish').hidden=false;
+  persistState();
  }else matchSpellShow();
 }
-function matchSetMode(mode){
- const pair=mode==='pair';
+function matchSetMode(mode,skipStart){
+ matchMode=mode==='spell'?'spell':'pair';
+ const pair=matchMode==='pair';
  el('matchPairPanel').hidden=!pair;el('matchSpellPanel').hidden=pair;
  el('matchModePair').className='btn'+(pair?' primary':'');el('matchModeSpell').className='btn'+(!pair?' primary':'');
  el('matchModePair').setAttribute('aria-pressed',String(pair));el('matchModeSpell').setAttribute('aria-pressed',String(!pair));
- if(!pair)matchSpellStart();
+ if(!pair&&!skipStart)matchSpellStart();
+ persistState();
 }
-function matchOpen(){
+function matchOpen(skipStart){
+ activeScreen='quiz3';
  document.body.classList.add('matching');
  el('homeScreen').hidden=true;el('game').hidden=true;el('finish').style.display='none';
  el('matchGame').hidden=false;el('testMemo').hidden=true;el('review').hidden=true;el('spell').hidden=true;
- document.body.classList.remove('reviewing','spelling','memoing');matchStart();
+ document.body.classList.remove('reviewing','spelling','memoing');
+ if(!skipStart){matchSetMode('pair',true);matchStart();}
+ persistState();
 }
 function matchClose(){
+ activeScreen='home';
  document.body.classList.remove('matching');el('matchGame').hidden=true;el('homeScreen').hidden=false;el('game').hidden=(currentMode==='recall');
+ persistState();
 }
 el('matchModePair').addEventListener('click',()=>matchSetMode('pair'));
 el('matchModeSpell').addEventListener('click',()=>matchSetMode('spell'));
@@ -643,15 +681,75 @@ el('matchSpellNext').addEventListener('click',matchSpellNextQuestion);
 el('matchSpellRestart').addEventListener('click',matchSpellStart);
 el('matchSpellAgain').addEventListener('click',matchSpellStart);
 
-el('homeQuiz3').addEventListener('click',matchOpen);
+el('homeQuiz3').addEventListener('click',()=>matchOpen(false));
 el('matchHome').addEventListener('click',matchClose);
 el('matchResultHome').addEventListener('click',matchClose);
 el('matchReset').addEventListener('click',matchStart);
 el('matchShuffle').addEventListener('click',matchShuffleOnly);
 el('matchAgain').addEventListener('click',matchStart);
 
-el('homeItalian').addEventListener('click',()=>{el('homeScreen').hidden=true;});
-el('backHome').addEventListener('click',()=>{el('homeScreen').hidden=false;});
+el('homeItalian').addEventListener('click',()=>{activeScreen='italian';el('homeScreen').hidden=true;persistState();});
+el('backHome').addEventListener('click',()=>{activeScreen='home';el('homeScreen').hidden=false;persistState();});
+
+// 前回開いていた画面・モード・範囲・途中位置を復元（localStorage / Cookie 両対応）
+function isPerm(arr,n){if(!Array.isArray(arr)||arr.length!==n)return false;const s=new Set(arr);return s.size===n&&arr.every(x=>Number.isInteger(x)&&x>=0&&x<n);}
+function restoreState(){
+ const st=loadSavedState();
+ if(st&&typeof st==='object'){
+  currentMode=st.m==='recall'?'recall':'writing';
+  if(typeof st.r==='string')currentRange=st.r;
+  buildUnitOptions();
+  const recall=currentMode==='recall';
+  document.body.classList.toggle('recalling',recall);
+  el('recallPanel').hidden=!recall;el('game').hidden=recall;el('finish').style.display='none';
+  el('writingMode').classList.toggle('primary',!recall);el('recallMode').classList.toggle('primary',recall);
+  // 作文モードの途中位置を復元
+  questions=questionsForRange('writing');
+  if(st.w&&Number.isInteger(st.w.i)&&st.w.i>=0&&st.w.i<questions.length){
+   index=st.w.i;score=Number.isInteger(st.w.s)?st.w.s:0;gaveUp=Number.isInteger(st.w.g)?st.w.g:0;skipped=Number.isInteger(st.w.k)?st.w.k:0;
+  }else{index=0;score=0;gaveUp=0;skipped=0;}
+  start();
+  // 意味確認モードの途中位置を復元
+  if(recall){
+   const allowed=new Set(questionsForRange('recall'));
+   const rq=Array.isArray(st.rq)?st.rq.map(i=>allQuestions[i]).filter(q=>q&&allowed.has(q)):[];
+   if(rq.length&&Number.isInteger(st.ri)&&st.ri>=0&&st.ri<rq.length){
+    recallMissedOnly=!!st.rm;recallQueue=rq;recallIndex=st.ri;showRecall(true);
+   }else{startRecall(false);}
+  }
+  // 最後に開いていた画面を復元
+  if(st.sc==='italian'){
+   activeScreen='italian';el('homeScreen').hidden=true;
+  }else if(st.sc==='quiz3'){
+   matchOpen(true);
+   const mp=st.mp;
+   if(mp&&isPerm(mp.e,matchPairs.length)&&isPerm(mp.j,matchPairs.length)&&Array.isArray(mp.f)){
+    matchEnglishOrder=mp.e.slice();matchJapaneseOrder=mp.j.slice();
+    matchFound=new Set(mp.f.filter(x=>Number.isInteger(x)&&x>=0&&x<matchPairs.length));
+    matchTries=Number.isInteger(mp.t)&&mp.t>=0?mp.t:0;
+    matchSelectedEnglish=null;matchSelectedJapanese=null;
+    el('matchResult').style.display='none';
+    el('matchProgress').textContent='正解 '+matchFound.size+' / '+matchPairs.length;
+    el('matchAttempts').textContent='挑戦 '+matchTries+'回';
+    el('matchFeedback').textContent='前回の続きから選ぼう。';el('matchFeedback').className='match-feedback';
+    matchRender();
+   }else{matchStart();}
+   const ms=st.ms;
+   if(st.mm==='spell'){
+    if(ms&&isPerm(ms.o,matchPairs.length)&&Number.isInteger(ms.i)&&ms.i>=0&&ms.i<matchPairs.length){
+     matchSpellOrder=ms.o.slice();matchSpellIndex=ms.i;matchSpellCorrect=Number.isInteger(ms.c)&&ms.c>=0?ms.c:0;
+     el('matchSpellFinish').hidden=true;el('matchSpellMeaning').hidden=false;el('matchSpellWordInputs').hidden=false;el('matchSpellFeedback').hidden=false;
+     matchSetMode('spell',true);matchSpellShow();
+    }else{matchSetMode('spell',false);}
+   }else{matchSetMode('pair',true);}
+  }else{
+   activeScreen='home';el('homeScreen').hidden=false;
+  }
+ }
+ stateReady=true;
+ window.addEventListener('pagehide',persistState);
+}
+restoreState();
 })();
 </script>
 </body>
