@@ -16,6 +16,8 @@ if (!data || !Array.isArray(data.questions) || typeof data.gloss !== "object") {
 }
 
 const missingGloss = new Map();
+const missingKana = new Map();
+const hasKana = data.kana && typeof data.kana === "object";
 
 data.questions.forEach((q, idx) => {
   const num = idx + 1;
@@ -53,6 +55,11 @@ data.questions.forEach((q, idx) => {
         missingGloss.set(key, `練習${chapter} (${it})`);
       }
     }
+    if (hasKana && !data.kana[key]) {
+      if (!missingKana.has(key)) {
+        missingKana.set(key, `練習${chapter} (${it})`);
+      }
+    }
   }
 });
 
@@ -77,18 +84,26 @@ if (missingGloss.size > 0) {
   }
 }
 
+if (missingKana.size > 0) {
+  console.error(`カタカナ未登録単語が ${missingKana.size} 件見つかりました（data/italian_questions.js の kana に追加してください）:`);
+  for (const [word, ctx] of missingKana.entries()) {
+    console.error(`  - "${word}": ${ctx}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error("構造・構文エラー:");
   errors.forEach((e) => console.error("  - " + e));
 }
 
-if (errors.length > 0 || missingGloss.size > 0) {
+if (errors.length > 0 || missingGloss.size > 0 || missingKana.size > 0) {
   process.exit(1);
 }
 
 const chapters = [...new Set(data.questions.map((q) => q[0]))];
 const writingCount = data.questions.filter((q) => !q[4] || q[4] === "writing" || q[4] === "both").length;
 const recallCount = data.questions.filter((q) => !q[4] || q[4] === "recall" || q[4] === "both").length;
+const kanaInfo = hasKana ? `・KANA ${Object.keys(data.kana).length} 語` : "";
 console.log(
-  `OK: 問題 ${data.questions.length} 件（作文 ${writingCount} 問 / 意味確認 ${recallCount} 問、課: ${chapters[0]}〜${chapters[chapters.length - 1]} / 全${chapters.length}課）、GLOSS ${Object.keys(data.gloss).length} 語、未登録単語 0 件、index.html 構文OK`
+  `OK: 問題 ${data.questions.length} 件（作文 ${writingCount} 問 / 意味確認 ${recallCount} 問、課: ${chapters[0]}〜${chapters[chapters.length - 1]} / 全${chapters.length}課）、GLOSS ${Object.keys(data.gloss).length} 語${kanaInfo}、未登録単語 0 件、index.html 構文OK`
 );

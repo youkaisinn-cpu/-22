@@ -41,7 +41,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .ritem{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.ritem:first-child{border-top:0}
 .ritem .w{font-weight:750;color:var(--accent)}.ritem .ex{color:var(--muted);font-size:12px;margin-top:2px}
 .answer .gloss{display:grid;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #c5e8d1;font-size:14px}.gloss:empty{display:none}
-.gloss div{display:flex;gap:10px;align-items:baseline}.gloss b{flex:0 0 112px;color:var(--accent)}.gloss span{color:var(--ink)}
+.gloss div{display:flex;gap:10px;align-items:center}.gloss b{flex:0 0 120px;color:var(--accent);line-height:1.3}.gloss b .kana{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:1px}.gloss span{color:var(--ink)}
 .btn.warn{color:var(--bad)}
 footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:18px}
 #finish{display:none;text-align:center;padding:25px 16px}#finish h2{margin:0 0 8px}
@@ -223,9 +223,10 @@ body.matching main>header,body.matching footer,body.matching #unitControls,body.
 <script>
 (()=>{
 'use strict';
-const quizData=window.ITALIAN_QUIZ_DATA||{questions:[],gloss:{}};
+const quizData=window.ITALIAN_QUIZ_DATA||{questions:[],gloss:{},kana:{}};
 let questions=quizData.questions.slice();
 const GLOSS=quizData.gloss||{};
+const KANA=quizData.kana||{};
 const allQuestions=questions.slice();
 let review={};try{review=JSON.parse(localStorage.getItem('itaReview')||'{}')||{};}catch(e){review={};}
 const el=id=>document.getElementById(id);let index=0,score=0,gaveUp=0,skipped=0,placed=[],bank=[],locked=false,dragId=null,dragStart=null;
@@ -242,9 +243,44 @@ function makeWord(w,isPlaced){const x=document.createElement('button');x.type='b
 function start(){try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}locked=false;placed=[];if(!questions.length){bank=[];el('chapter').textContent='完了';el('counter').textContent='0 / 0';el('prompt').textContent='この範囲の問題はありません。';el('progress').style.width='100%';el('feedback').textContent='';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=true;el('next').hidden=true;el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;render();persistState();return;}bank=shuffle(tokens().map((text,id)=>({id,text})));el('chapter').textContent='練習 '+questions[index][0];el('counter').textContent=`第${index+1}問 / ${questions.length}問`;el('prompt').textContent=questions[index][1];el('progress').style.width=(index/questions.length*100)+'%';el('feedback').textContent='まずは単語を並べてみよう。';el('feedback').className='feedback';el('answer').style.display='none';el('gloss').innerHTML='';el('rowSub').hidden=false;el('next').hidden=true;el('check').disabled=false;el('hint').disabled=false;el('reset').disabled=false;render();persistState();}
 function check(){if(locked)return;if(placed.length!==tokens().length){message('まだ単語が残っているよ。','bad');return;}const ok=placed.every((w,i)=>w.text===tokens()[i]);if(!ok){message('惜しい！語順をもう一度確認してみよう。','bad');return;}locked=true;score++;message('正解！ Perfetto!','good');showAnswer('正解',true);lockUI();render();persistState();}
 function lockUI(){el('check').disabled=true;el('hint').disabled=true;el('reset').disabled=true;el('rowSub').hidden=true;el('next').hidden=false;el('next').textContent=index===questions.length-1?'結果を見る →':'次の問題へ →';}
+function itToKana(raw){
+ const s=String(raw||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'');
+ const tbl=[
+  ['gli','リ'],['gn','ニ'],['scia','シャ'],['scio','ショ'],['sciu','シュ'],['sci','シ'],['sce','シェ'],
+  ['chia','キア'],['chie','キエ'],['chio','キオ'],['chiu','キュ'],['chi','キ'],['che','ケ'],
+  ['ghi','ギ'],['ghe','ゲ'],['cia','チャ'],['cio','チョ'],['ciu','チュ'],['ci','チ'],['ce','チェ'],
+  ['gia','ジャ'],['gio','ジョ'],['giu','ジュ'],['gi','ジ'],['ge','ジェ'],
+  ['qua','クア'],['que','クエ'],['qui','クイ'],['quo','クオ'],
+  ['ba','バ'],['bi','ビ'],['bu','ブ'],['be','ベ'],['bo','ボ'],
+  ['ca','カ'],['cu','ク'],['co','コ'],['da','ダ'],['di','ディ'],['du','ドゥ'],['de','デ'],['do','ド'],
+  ['fa','ファ'],['fi','フィ'],['fu','フ'],['fe','フェ'],['fo','フォ'],
+  ['ga','ガ'],['gu','グ'],['go','ゴ'],['la','ラ'],['li','リ'],['lu','ル'],['le','レ'],['lo','ロ'],
+  ['ma','マ'],['mi','ミ'],['mu','ム'],['me','メ'],['mo','モ'],
+  ['na','ナ'],['ni','ニ'],['nu','ヌ'],['ne','ネ'],['no','ノ'],
+  ['pa','パ'],['pi','ピ'],['pu','プ'],['pe','ペ'],['po','ポ'],
+  ['ra','ラ'],['ri','リ'],['ru','ル'],['re','レ'],['ro','ロ'],
+  ['sa','サ'],['si','シ'],['su','ス'],['se','セ'],['so','ソ'],
+  ['ta','タ'],['ti','ティ'],['tu','トゥ'],['te','テ'],['to','ト'],
+  ['va','ヴァ'],['vi','ヴィ'],['vu','ヴ'],['ve','ヴェ'],['vo','ヴォ'],
+  ['za','ツァ'],['zi','ツィ'],['zu','ツ'],['ze','ツェ'],['zo','ツォ'],
+  ['a','ア'],['i','イ'],['u','ウ'],['e','エ'],['o','オ'],
+  ['b','ブ'],['c','ク'],['d','ド'],['f','フ'],['g','グ'],['h',''],['l','ル'],['m','ム'],['n','ン'],['p','プ'],['r','ル'],['s','ス'],['t','ト'],['v','ヴ'],['z','ツ']
+ ];
+ let out='',i=0;
+ while(i<s.length){
+  if(i+1<s.length&&s[i]===s[i+1]&&/[bcdfglmpqrstvz]/.test(s[i])){out+='ッ';i++;continue;}
+  let hit=false;
+  for(const [k,v] of tbl){if(s.startsWith(k,i)){out+=v;i+=k.length;hit=true;break;}}
+  if(!hit)i++;
+ }
+ return out;
+}
+function wordKana(key){return KANA[key]||itToKana(key);}
 function wordGlossInfo(word,over){const key=word.toLowerCase().replace(/’/g,"'");return{key,meaning:(over&&over[key])||GLOSS[key]||'（意味未登録）'};}
 function makeGlossRow(word,key,meaning,example,from){
  const row=document.createElement('div'),b=document.createElement('b'),m=document.createElement('span');b.textContent=word;m.textContent=meaning;
+ const kana=wordKana(key);
+ if(kana){const kEl=document.createElement('small');kEl.className='kana';kEl.textContent=kana;b.append(kEl);}
  const sp=document.createElement('button');sp.type='button';sp.className='pen';sp.textContent='🔊';sp.title='この単語の発音を聞く';sp.setAttribute('aria-label','この単語の発音を聞く');
  sp.addEventListener('click',()=>speak(word,0.85,el(from==='recall'?'recallSpeakNote':'speakNote')));
  const st=document.createElement('button');st.type='button';st.dataset.key=key;st.title='あとで復習する';st.setAttribute('aria-label','復習リストに追加');setStar(st,isMarked(key));
