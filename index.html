@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4f5f8">
-<title>ゲームライブラリ | イタリア語作文・英語 小テスト③</title>
+<title>ゲームライブラリ | イタリア語作文・英語 小テスト</title>
 <style>
 :root{color-scheme:light;--bg:#f4f5f8;--card:#fff;--ink:#202433;--muted:#697386;--line:#dce1ea;--accent:#4f61d8;--accent-soft:#edf0ff;--good:#16834b;--bad:#bd3c3c;--shadow:0 8px 28px #26324a12}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
@@ -110,7 +110,7 @@ body.matching main>header,body.matching footer,body.matching #unitControls,body.
       
       <button class="home-card active" id="homeQuiz3" type="button">
         <span class="home-icon">📝</span>
-        <span class="home-card-title">英語 小テスト③</span>
+        <span class="home-card-title">英語 小テスト③・④</span>
         <span class="home-card-desc">英語のスペルと日本語の意味を組み合わせよう。</span>
         <span class="home-status">プレイする →</span>
       </button>
@@ -141,8 +141,15 @@ body.matching main>header,body.matching footer,body.matching #unitControls,body.
 
 <section id="matchGame" hidden>
   <div class="match-head">
-    <div><h1 class="match-title">小テスト③</h1><div class="sub">英語と日本語の正しい組み合わせを見つけよう</div></div>
+    <div><h1 class="match-title" id="matchTitle">小テスト④</h1><div class="sub">英語と日本語の正しい組み合わせを見つけよう</div></div>
     <button class="btn small" id="matchHome" type="button">⌂ ホーム</button>
+  </div>
+  <div class="match-modes" style="margin-bottom:8px">
+    <select id="matchSetSelect" class="btn" aria-label="英語小テストの範囲を選択" style="width:100%">
+      <option value="quiz4">小テスト④（10語）</option>
+      <option value="quiz3">小テスト③（10語）</option>
+      <option value="all">全範囲：小テスト③・④（20語）</option>
+    </select>
   </div>
   <div class="match-modes">
     <button class="btn primary" id="matchModePair" type="button" aria-pressed="true">🔗 ペアを選ぶ</button>
@@ -174,7 +181,7 @@ body.matching main>header,body.matching footer,body.matching #unitControls,body.
   <section id="matchSpellPanel" class="panel" hidden>
     <div class="topline"><span>✍ スペル入力</span><span id="matchSpellCount">1 / 10</span></div>
     <div class="progress"><div class="bar" id="matchSpellBar"></div></div>
-    <p class="match-instruction">単語ごとの入力欄に、最初の文字の続きだけ入力しよう。空白や記号は自動で表示されるよ。</p>
+    <p class="match-instruction">単語ごとの入力欄に、最初の文字の続きだけ入力しよう（スペースキーで次の単語へ移動、1文字の単語は自動表示）。</p>
     <div class="prompt" id="matchSpellMeaning"></div>
     <div class="match-actions"><button class="btn" id="matchSpellFavorite" type="button" aria-pressed="false">☆ お気に入り登録</button><span class="sub" id="matchSpellFavoriteCount">お気に入り 0語</span></div>
     <div id="matchSpellWordInputs" class="spell-words" aria-label="単語ごとのスペル入力"></div>
@@ -371,6 +378,7 @@ function persistState(){
   ri:(rq.length&&recallIndex>=0&&recallIndex<rq.length)?recallIndex:0,
   rm:recallMissedOnly?1:0,
   mm:matchMode,
+  me:currentMatchSet,
   mp:(matchEnglishOrder.length===matchPairs.length&&matchFound.size<matchPairs.length)?{e:matchEnglishOrder,j:matchJapaneseOrder,f:[...matchFound],t:matchTries}:null,
   ms:(matchSpellOrder.length===matchPairs.length&&msi>=0&&msi<matchSpellOrder.length)?{o:matchSpellOrder,i:msi,c:matchSpellCorrect}:null
  };
@@ -475,19 +483,53 @@ el('recallOnlyMissed').addEventListener('click',()=>startRecall(true));
 el('recallExit').addEventListener('click',()=>setMode('writing'));
 
 
-/* 小テスト③：英語・日本語マッチング */
-const matchPairs=[
- ['replace','～を交換する、～を置き換える、～と置き換わる'],
- ['last long','長く続く'],
- ['a fee','料金'],
- ['a bill for ~','～の請求書、～の勘定書き'],
- ['register','登録する、～を登録させる'],
- ['postpone ~ to ---','～を･･･まで延期する'],
- ['place an order for ~','～を注文する'],
- ['be stuck in a traffic jam','交通渋滞にはまる'],
- ['express','急ぎの、急行の、速達の'],
- ['fill out the form','用紙に全部を記入する']
-];
+/* 英語 小テスト③・④：英語・日本語マッチング */
+const matchSets={
+ quiz3:{
+  title:'小テスト③',
+  pairs:[
+   ['replace','～を交換する、～を置き換える、～と置き換わる'],
+   ['last long','長く続く'],
+   ['a fee','料金'],
+   ['a bill for','～の請求書、～の勘定書き'],
+   ['register','登録する、～を登録させる'],
+   ['postpone to','～を･･･まで延期する'],
+   ['place an order for','～を注文する'],
+   ['be stuck in a traffic jam','交通渋滞にはまる'],
+   ['express','急ぎの、急行の、速達の'],
+   ['fill out the form','用紙に全部を記入する']
+  ]
+ },
+ quiz4:{
+  title:'小テスト④',
+  pairs:[
+   ['comfortable','快適な、心地よい'],
+   ['have a seat','座る、席に着く'],
+   ['ride to','（自転車・電車などに）乗って…へ行く'],
+   ['refer to','～を参照する、～に言及する'],
+   ['would rather than','…よりもむしろ～したい'],
+   ['be fine with','～にとって結構な'],
+   ['either or','2つのうち～か…のどちらか一方（※either：どちらでもよい）'],
+   ['neither nor','2つのうち～も…もどちらも～ない（※neither：どちらもダメ・違う）'],
+   ['enough to do','…するのに十分な～'],
+   ['accompany to','～と一緒に…へ行く、同行・同伴する、付き添って…へ行く']
+  ]
+ }
+};
+let currentMatchSet='quiz4';
+let matchPairs=matchSets.quiz4.pairs;
+function getMatchPairs(setKey){
+ if(setKey==='quiz3')return matchSets.quiz3.pairs;
+ if(setKey==='all')return [...matchSets.quiz3.pairs,...matchSets.quiz4.pairs];
+ return matchSets.quiz4.pairs;
+}
+function applyMatchSet(setKey,resetGame){
+ currentMatchSet=(setKey==='quiz3'||setKey==='all')?setKey:'quiz4';
+ matchPairs=getMatchPairs(currentMatchSet);
+ const sel=el('matchSetSelect');if(sel)sel.value=currentMatchSet;
+ const title=el('matchTitle');if(title)title.textContent=currentMatchSet==='all'?'小テスト③・④（全範囲）':matchSets[currentMatchSet].title;
+ if(resetGame){matchStart();if(matchMode==='spell')matchSpellStart();}
+}
 let matchEnglishOrder=[],matchJapaneseOrder=[],matchSelectedEnglish=null,matchSelectedJapanese=null,matchFound=new Set(),matchTries=0,matchWrongTimer=null;
 const matchShuffleArray=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
 function matchShuffleOnly(){
@@ -505,7 +547,7 @@ function matchStart(){
  matchFound=new Set();matchSelectedEnglish=null;matchSelectedJapanese=null;matchTries=0;
  matchEnglishOrder=matchShuffleArray(matchPairs.map((p,i)=>i));
  matchJapaneseOrder=matchShuffleArray(matchPairs.map((p,i)=>i));
- el('matchResult').style.display='none';el('matchProgress').textContent='正解 0 / 10';el('matchAttempts').textContent='挑戦 0回';
+ el('matchResult').style.display='none';el('matchProgress').textContent='正解 0 / '+matchPairs.length;el('matchAttempts').textContent='挑戦 0回';
  el('matchFeedback').textContent='まずは英語を1枚選ぼう。';el('matchFeedback').className='match-feedback';
  matchRender();
  persistState();
@@ -531,10 +573,10 @@ function matchChoose(i,side){
   if(matchSelectedEnglish===matchSelectedJapanese){
    const matched=matchSelectedEnglish;matchFound.add(matched);matchSelectedEnglish=null;matchSelectedJapanese=null;
    el('matchFeedback').textContent='正解！ '+matchPairs[matched][0]+' ＝ '+matchPairs[matched][1];
-   el('matchFeedback').className='match-feedback good';el('matchProgress').textContent='正解 '+matchFound.size+' / 10';
+   el('matchFeedback').className='match-feedback good';el('matchProgress').textContent='正解 '+matchFound.size+' / '+matchPairs.length;
    matchRender();
    if(matchFound.size===matchPairs.length){
-    el('matchResultText').textContent='10組すべて正解！ 挑戦回数：'+matchTries+'回';
+    el('matchResultText').textContent=matchPairs.length+'組すべて正解！ 挑戦回数：'+matchTries+'回';
     el('matchResult').style.display='block';
    }
   }else{
@@ -573,7 +615,10 @@ function matchSpellShow(){
 }
 const matchSpellFavoriteKey='englishQuiz3SpellFavorites';
 function matchSpellGetFavorites(){
- try{return JSON.parse(localStorage.getItem(matchSpellFavoriteKey)||'[]');}catch(e){return [];}
+ try{
+  const raw=JSON.parse(localStorage.getItem(matchSpellFavoriteKey)||'[]');
+  return Array.isArray(raw)?[...new Set(raw.map(s=>String(s).replace(/\s*(?:~|---)+\s*/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean))]:[];
+ }catch(e){return [];}
 }
 function matchSpellSaveFavorites(items){
  try{localStorage.setItem(matchSpellFavoriteKey,JSON.stringify(items));}catch(e){}
@@ -602,12 +647,18 @@ function matchSpellRenderWordInputs(word){
  let wordIndex=0;
  parts.forEach(part=>{
   if(/^[a-z]+$/i.test(part)){
+   if(part.length===1){
+    const sym=document.createElement('span');sym.className='spell-symbol';sym.textContent=part;host.append(sym);return;
+   }
    const wrap=document.createElement('div');wrap.className='spell-word';
    const prefix=document.createElement('span');prefix.className='prefix';prefix.textContent=part[0];
    const field=document.createElement('div');
    const input=document.createElement('input');input.type='text';input.autocomplete='off';input.autocapitalize='off';input.autocorrect='off';input.spellcheck=false;input.dataset.wordIndex=String(wordIndex);input.setAttribute('aria-label',(wordIndex+1)+'つ目の単語の続き');input.placeholder='続き';input.disabled=matchSpellLocked;
    input.addEventListener('input',()=>{input.value=input.value.replace(/[^a-z]/gi,'');});
-   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();matchSpellLocked?matchSpellNextQuestion():matchSpellCheckAnswer();}});
+   input.addEventListener('keydown',e=>{
+    if(e.key===' '&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const all=[...host.querySelectorAll('input')];const nextInp=all[all.indexOf(input)+1];if(nextInp)nextInp.focus();return;}
+    if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();matchSpellLocked?matchSpellNextQuestion():matchSpellCheckAnswer();}
+   });
    field.append(input);wrap.append(prefix,field);host.append(wrap);wordIndex++;
   }else{
    const symbol=document.createElement('span');symbol.className='spell-symbol';symbol.textContent=part;host.append(symbol);
@@ -617,18 +668,19 @@ function matchSpellRenderWordInputs(word){
 function matchSpellRevealNext(){
  if(matchSpellLocked)return;
  const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
+ const tokens=(word.match(/[a-z]+/gi)||[]).filter(x=>x.length>1);
  const inputs=[...el('matchSpellWordInputs').querySelectorAll('input')];
- let offset=0;
  for(const input of inputs){
-  const token=word.match(/[a-z]+|[^a-z]+/gi).filter(x=>/^[a-z]+$/i.test(x))[Number(input.dataset.wordIndex)];
+  const token=tokens[Number(input.dataset.wordIndex)];
+  if(!token)continue;
   const revealed=input.value.length;
   if(revealed<token.length-1){
    input.value+=token[revealed+1];input.focus();break;
   }
  }
- const total=matchSpellLetters(word).length;
+ const total=tokens.reduce((n,t)=>n+t.length-1,0);
  const revealedTotal=inputs.reduce((n,x)=>n+x.value.length,0);
- if(revealedTotal>=total-inputs.length)el('matchSpellHint').disabled=true;
+ if(revealedTotal>=total)el('matchSpellHint').disabled=true;
  el('matchSpellNote').textContent='ヒント：次の文字を入力欄に表示したよ。';
 }
 function matchSpellLock(message,good){
@@ -643,7 +695,7 @@ function matchSpellCheckAnswer(){
  const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
  const full=[...el('matchSpellWordInputs').querySelectorAll('input')].map(x=>x.value);
  if(full.every(x=>!x)){el('matchSpellFeedback').textContent='各単語の入力欄に続きを入力しよう。';el('matchSpellFeedback').className='match-feedback bad';return;}
- const expectedParts=(word.match(/[a-z]+/gi)||[]).map(x=>x.slice(1));
+ const expectedParts=(word.match(/[a-z]+/gi)||[]).filter(x=>x.length>1).map(x=>x.slice(1));
  if(full.length===expectedParts.length&&full.every((v,i)=>v.toLowerCase()===expectedParts[i].toLowerCase())){matchSpellCorrect++;matchSpellLock('正解！ '+word,true);}
  else{el('matchSpellFeedback').textContent='惜しい！スペルを確認してもう一度。';el('matchSpellFeedback').className='match-feedback bad';}
 }
@@ -659,7 +711,7 @@ function matchSpellNextQuestion(){
   el('matchSpellBar').style.width='100%';el('matchSpellMeaning').hidden=true;
   el('matchSpellWordInputs').hidden=true;el('matchSpellFeedback').hidden=true;el('matchSpellCheck').hidden=true;el('matchSpellHint').hidden=true;el('matchSpellAnswer').hidden=true;el('matchSpellNext').hidden=true;
   el('matchSpellCount').textContent='終了';
-  el('matchSpellResult').textContent='10問中 '+matchSpellCorrect+'問正解！';
+  el('matchSpellResult').textContent=matchSpellOrder.length+'問中 '+matchSpellCorrect+'問正解！';
   el('matchSpellFinish').hidden=false;
   persistState();
  }else matchSpellShow();
@@ -679,7 +731,7 @@ function matchOpen(skipStart){
  el('homeScreen').hidden=true;el('game').hidden=true;el('finish').style.display='none';
  el('matchGame').hidden=false;el('testMemo').hidden=true;el('review').hidden=true;el('spell').hidden=true;
  document.body.classList.remove('reviewing','spelling','memoing');
- if(!skipStart){matchSetMode('pair',true);matchStart();}
+ if(!skipStart){applyMatchSet(currentMatchSet,false);matchSetMode('pair',true);matchStart();}
  persistState();
 }
 function matchClose(){
@@ -687,6 +739,7 @@ function matchClose(){
  document.body.classList.remove('matching');el('matchGame').hidden=true;el('homeScreen').hidden=false;el('game').hidden=(currentMode==='recall');
  persistState();
 }
+el('matchSetSelect').addEventListener('change',()=>applyMatchSet(el('matchSetSelect').value,true));
 el('matchModePair').addEventListener('click',()=>matchSetMode('pair'));
 el('matchModeSpell').addEventListener('click',()=>matchSetMode('spell'));
 el('matchSpellFavorite').addEventListener('click',matchSpellToggleFavorite);
@@ -734,6 +787,8 @@ function restoreState(){
    }else{startRecall(false);}
   }
   // 最後に開いていた画面を復元
+  if(typeof st.me==='string')applyMatchSet(st.me,false);
+  else if(st.sc==='quiz3')applyMatchSet('quiz3',false);
   if(st.sc==='italian'){
    activeScreen='italian';el('homeScreen').hidden=true;
   }else if(st.sc==='quiz3'){
