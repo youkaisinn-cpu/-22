@@ -5,6 +5,7 @@ const path = require("path");
 
 const rootDir = path.resolve(__dirname, "..");
 const dataPath = path.join(rootDir, "data", "italian_questions.js");
+const englishPath = path.join(rootDir, "data", "english_questions.json");
 const htmlPath = path.join(rootDir, "index.html");
 
 const data = require(dataPath);
@@ -63,6 +64,48 @@ data.questions.forEach((q, idx) => {
   }
 });
 
+// data/english_questions.json の検証
+let englishSetsCount = 0;
+let englishPairsCount = 0;
+if (fs.existsSync(englishPath)) {
+  try {
+    const enData = JSON.parse(fs.readFileSync(englishPath, "utf8"));
+    if (!enData || !Array.isArray(enData.sets) || enData.sets.length === 0) {
+      errors.push("data/english_questions.json: sets 配列（1件以上）が必要です");
+    } else {
+      const seenIds = new Set();
+      enData.sets.forEach((s, idx) => {
+        const label = `英語セット#${idx + 1}`;
+        if (!s || typeof s.id !== "string" || !s.id.trim()) {
+          errors.push(`${label}: id が空または文字列ではありません`);
+        } else if (seenIds.has(s.id)) {
+          errors.push(`${label}: id "${s.id}" が重複しています`);
+        } else {
+          seenIds.add(s.id);
+        }
+        if (typeof s.title !== "string" || !s.title.trim()) {
+          errors.push(`${label}: title が空または文字列ではありません`);
+        }
+        if (!Array.isArray(s.pairs) || s.pairs.length === 0) {
+          errors.push(`${label}: pairs 配列（1件以上）が必要です`);
+        } else {
+          s.pairs.forEach((p, pIdx) => {
+            if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== "string" || !p[0].trim() || typeof p[1] !== "string" || !p[1].trim()) {
+              errors.push(`${label} 問題#${pIdx + 1}: [英語, 日本語] の2要素配列である必要があります`);
+            }
+          });
+          englishPairsCount += s.pairs.length;
+        }
+      });
+      englishSetsCount = enData.sets.length;
+    }
+  } catch (err) {
+    errors.push(`data/english_questions.json パースエラー: ${err.message}`);
+  }
+} else {
+  errors.push("data/english_questions.json が見つかりません");
+}
+
 // index.html のインラインスクリプト構文チェック
 const html = fs.readFileSync(htmlPath, "utf8");
 if (!html.includes('src="data/italian_questions.js"')) {
@@ -105,5 +148,5 @@ const writingCount = data.questions.filter((q) => !q[4] || q[4] === "writing" ||
 const recallCount = data.questions.filter((q) => !q[4] || q[4] === "recall" || q[4] === "both").length;
 const kanaInfo = hasKana ? `・KANA ${Object.keys(data.kana).length} 語` : "";
 console.log(
-  `OK: 問題 ${data.questions.length} 件（作文 ${writingCount} 問 / 意味確認 ${recallCount} 問、課: ${chapters[0]}〜${chapters[chapters.length - 1]} / 全${chapters.length}課）、GLOSS ${Object.keys(data.gloss).length} 語${kanaInfo}、未登録単語 0 件、index.html 構文OK`
+  `OK: イタリア語 ${data.questions.length} 件（作文 ${writingCount} 問 / 意味確認 ${recallCount} 問、課: ${chapters[0]}〜${chapters[chapters.length - 1]} / 全${chapters.length}課）、GLOSS ${Object.keys(data.gloss).length} 語${kanaInfo}、英語 ${englishSetsCount} セット（計 ${englishPairsCount} 語）、未登録単語 0 件、index.html 構文OK`
 );

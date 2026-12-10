@@ -1,0 +1,36 @@
+{
+  "sets": [
+    {
+      "id": "quiz3",
+      "title": "小テスト③",
+      "pairs": [
+        ["replace", "～を交換する、～を置き換える、～と置き換わる"],
+        ["last long", "長く続く"],
+        ["a fee", "料金"],
+        ["a bill for", "～の請求書、～の勘定書き"],
+        ["register", "登録する、～を登録させる"],
+        ["postpone to", "～を･･･まで延期する"],
+        ["place an order for", "～を注文する"],
+        ["be stuck in a traffic jam", "交通渋滞にはまる"],
+        ["express", "急ぎの、急行の、速達の"],
+        ["fill out the form", "用紙に全部を記入する"]
+      ]
+    },
+    {
+      "id": "quiz4",
+      "title": "小テスト④",
+      "pairs": [
+        ["comfortable", "快適な、心地よい"],
+        ["have a seat", "座る、席に着く"],
+        ["ride to", "（自転車・電車などに）乗って…へ行く"],
+        ["refer to", "～を参照する、～に言及する"],
+        ["would rather than", "…よりもむしろ～したい"],
+        ["be fine with", "～にとって結構な"],
+        ["either or", "2つのうち～か…のどちらか一方（単体：どちらでもよい）"],
+        ["neither nor", "2つのうち～も…もどちらも～ない（単体：どちらもダメ、どちらも違う）"],
+        ["enough to do", "…するのに十分な～"],
+        ["accompany to", "～と一緒に…へ行く、同行・同伴する、付き添って…へ行く"]
+      ]
+    }
+  ]
+}
