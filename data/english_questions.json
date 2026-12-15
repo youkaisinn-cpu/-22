@@ -137,6 +137,72 @@
           "～と一緒に･･･へ行く、～と･･･まで同行・同伴する、～に付き添って･･･へ行く"
         ]
       ]
+    },
+    {
+      "id": "quiz6",
+      "title": "小テスト⑥",
+      "pairs": [
+        [
+          "advance",
+          "チケットはあらかじめ予約する必要があります。\nYou need to book your tickets in a(      )."
+        ],
+        [
+          "applied",
+          "彼女はその会社にその職を求めて応募した。\nShe a(      ) for the job to the company."
+        ],
+        [
+          "fully",
+          "残念ながら、そのホテルは今週末予約でいっぱいです。\nUnfortunately, the hotel is f(      ) booked this weekend."
+        ],
+        [
+          "deadline",
+          "そのレポートの締切は来週の金曜日です。\nThe d(      ) for the report is next Friday."
+        ],
+        [
+          "hired",
+          "彼らはそのプロジェクトのために3人のスタッフを一時的に雇った。\nThey h(      ) three staff members for the project."
+        ],
+        [
+          "immediately",
+          "このメールを見たら直ちに私に連絡してください。\nPlease contact me i(      ) when you see this email."
+        ],
+        [
+          "made",
+          "彼は会議のためにその書類をコピーした。\nHe m(      ) a copy of the document for the meeting."
+        ],
+        [
+          "lot",
+          "そのスーパーの裏に広い駐車場があります。\nThere is a large parking l(      ) behind the supermarket."
+        ],
+        [
+          "shortly",
+          "社長は間もなくここに来ます。\nThe president will be here s(      )."
+        ],
+        [
+          "went",
+          "私たちは昨夏、イタリアへ旅行に出た。\nWe w(      ) on a trip to Italy last summer."
+        ],
+        [
+          "booked",
+          "そのレストランは金曜の夜、予約でいっぱいです。\nThe restaurant is fully b(      ) on Friday night."
+        ],
+        [
+          "copy",
+          "この契約書のコピーを取ってください。\nPlease make a c(      ) of this contract."
+        ],
+        [
+          "parking",
+          "駅の近くに無料の駐車場があります。\nThere is a free p(      ) lot near the station."
+        ],
+        [
+          "trip",
+          "来月、京都へ旅行に出る予定です。\nI am going to go on a t(      ) to Kyoto next month."
+        ],
+        [
+          "for",
+          "彼はその奨学金に応募した。\nHe applied f(      ) the scholarship."
+        ]
+      ]
     }
   ]
 }

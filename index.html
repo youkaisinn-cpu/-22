@@ -80,7 +80,8 @@ body.matching main>header,body.matching footer,body.matching #unitControls,body.
 .match-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .match-col-title{font-size:13px;font-weight:800;color:var(--muted);margin:0 0 8px}
 .match-list{display:grid;gap:9px}
-.match-card{width:100%;min-height:64px;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 3px 10px #26324a08;overflow-wrap:anywhere;transition:border-color .12s,background .12s,transform .12s}
+.match-card{width:100%;min-height:64px;border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 12px;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 3px 10px #26324a08;overflow-wrap:anywhere;white-space:pre-line;transition:border-color .12s,background .12s,transform .12s}
+#matchSpellMeaning{white-space:pre-line}
 .match-card:active{transform:scale(.985)}
 .match-card.selected{border:2px solid var(--accent);background:var(--accent-soft);color:#293aa8}
 .match-card.matched{border-color:#b8e2c8;background:#effaf3;color:#16834b;cursor:default;opacity:.88}
