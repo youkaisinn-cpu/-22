@@ -96,6 +96,17 @@ if (fs.existsSync(englishPath)) {
           });
           englishPairsCount += s.pairs.length;
         }
+        if (s.spellPairs !== undefined) {
+          if (!Array.isArray(s.spellPairs) || s.spellPairs.length === 0) {
+            errors.push(`${label}: spellPairs は空でない配列である必要があります`);
+          } else {
+            s.spellPairs.forEach((p, pIdx) => {
+              if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== "string" || !p[0].trim() || typeof p[1] !== "string" || !p[1].trim()) {
+                errors.push(`${label} spellPairs#${pIdx + 1}: [英語, 日本語] の2要素配列である必要があります`);
+              }
+            });
+          }
+        }
       });
       englishSetsCount = enData.sets.length;
     }

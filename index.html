@@ -413,7 +413,7 @@ function persistState(){
   mm:matchMode,
   me:currentMatchSet,
   mp:(matchEnglishOrder.length===matchPairs.length&&matchFound.size<matchPairs.length)?{e:matchEnglishOrder,j:matchJapaneseOrder,f:[...matchFound],t:matchTries}:null,
-  ms:(matchSpellOrder.length===matchPairs.length&&msi>=0&&msi<matchSpellOrder.length)?{o:matchSpellOrder,i:msi,c:matchSpellCorrect}:null
+  ms:(matchSpellOrder.length===matchSpellPairs.length&&msi>=0&&msi<matchSpellOrder.length)?{o:matchSpellOrder,i:msi,c:matchSpellCorrect}:null
  };
  const raw=JSON.stringify(data);
  try{localStorage.setItem(STATE_KEY,raw);}catch(e){}
@@ -551,9 +551,10 @@ const fallbackMatchSets=[
   ]
  }
 ];
-let matchSetsList=fallbackMatchSets.map(s=>({id:String(s.id),title:String(s.title),pairs:s.pairs.slice()}));
+let matchSetsList=fallbackMatchSets.map(s=>({id:String(s.id),title:String(s.title),pairs:s.pairs.slice(),spellPairs:Array.isArray(s.spellPairs)?s.spellPairs.slice():null}));
 let currentMatchSet=matchSetsList[matchSetsList.length-1].id;
 let matchPairs=matchSetsList[matchSetsList.length-1].pairs;
+let matchSpellPairs=matchSetsList[matchSetsList.length-1].spellPairs||matchPairs;
 let matchSetUserInteracted=false;
 function matchDefaultSetId(){return matchSetsList.length?matchSetsList[matchSetsList.length-1].id:'all';}
 function findMatchSet(setKey){return matchSetsList.find(s=>s.id===setKey)||null;}
@@ -561,6 +562,12 @@ function getMatchPairs(setKey){
  if(setKey==='all')return matchSetsList.flatMap(s=>s.pairs);
  const found=findMatchSet(setKey);
  return found?found.pairs:(matchSetsList[matchSetsList.length-1]?.pairs||[]);
+}
+function getMatchSpellPairs(setKey){
+ if(setKey==='all')return matchSetsList.flatMap(s=>s.spellPairs||s.pairs);
+ const found=findMatchSet(setKey);
+ const last=matchSetsList[matchSetsList.length-1];
+ return found?(found.spellPairs||found.pairs):(last?(last.spellPairs||last.pairs):[]);
 }
 function buildMatchSetOptions(){
  const sel=el('matchSetSelect');
@@ -570,7 +577,7 @@ function buildMatchSetOptions(){
  [...matchSetsList].reverse().forEach(s=>{
   const o=document.createElement('option');
   o.value=s.id;
-  o.textContent=`${s.title}（${s.pairs.length}語）`;
+  o.textContent=s.spellPairs?`${s.title}（${s.pairs.length}語・穴埋め${s.spellPairs.length}問）`:`${s.title}（${s.pairs.length}語）`;
   sel.append(o);
  });
  if(matchSetsList.length>1){
@@ -593,6 +600,7 @@ function applyMatchSet(setKey,resetGame){
   currentMatchSet=found?found.id:matchDefaultSetId();
  }
  matchPairs=getMatchPairs(currentMatchSet);
+ matchSpellPairs=getMatchSpellPairs(currentMatchSet);
  const sel=el('matchSetSelect');if(sel)sel.value=currentMatchSet;
  const title=el('matchTitle');
  if(title){
@@ -669,18 +677,18 @@ function matchChoose(i,side){
 // 小テスト③：単語ごとに入力欄を分けたスペル練習
 let matchSpellOrder=[],matchSpellIndex=0,matchSpellHints=0,matchSpellLocked=false,matchSpellCorrect=0;
 function matchSpellStart(){
- matchSpellOrder=matchShuffleArray(matchPairs.map((_,i)=>i));matchSpellIndex=0;matchSpellHints=0;matchSpellLocked=false;matchSpellCorrect=0;
+ matchSpellOrder=matchShuffleArray(matchSpellPairs.map((_,i)=>i));matchSpellIndex=0;matchSpellHints=0;matchSpellLocked=false;matchSpellCorrect=0;
  el('matchSpellFinish').hidden=true;el('matchSpellMeaning').hidden=false;
  el('matchSpellWordInputs').hidden=false;el('matchSpellFeedback').hidden=false;el('matchSpellNote').textContent='';
  el('matchSpellCheck').hidden=false;el('matchSpellHint').hidden=false;el('matchSpellAnswer').hidden=false;el('matchSpellNext').hidden=true;
  matchSpellShow();
 }
 function matchSpellShow(){
- const i=matchSpellOrder[matchSpellIndex],word=matchPairs[i][0];
+ const i=matchSpellOrder[matchSpellIndex],word=matchSpellPairs[i][0];
  matchSpellHints=0;matchSpellLocked=false;el('matchSpellHint').disabled=false;
  el('matchSpellCount').textContent=(matchSpellIndex+1)+' / '+matchSpellOrder.length;
  el('matchSpellBar').style.width=(matchSpellIndex/matchSpellOrder.length*100)+'%';
- el('matchSpellMeaning').textContent=matchPairs[i][1];
+ el('matchSpellMeaning').textContent=matchSpellPairs[i][1];
  matchSpellUpdateFavoriteButton();
  matchSpellRenderWordInputs(word);
  const firstInput=el('matchSpellWordInputs').querySelector('input');if(firstInput)firstInput.focus();
@@ -700,7 +708,7 @@ function matchSpellSaveFavorites(items){
  try{localStorage.setItem(matchSpellFavoriteKey,JSON.stringify(items));}catch(e){}
 }
 function matchSpellUpdateFavoriteButton(){
- const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
+ const word=matchSpellPairs[matchSpellOrder[matchSpellIndex]][0];
  const saved=matchSpellGetFavorites();
  const active=saved.includes(word);
  const button=el('matchSpellFavorite');
@@ -710,7 +718,7 @@ function matchSpellUpdateFavoriteButton(){
  el('matchSpellFavoriteCount').textContent='お気に入り '+saved.length+'語';
 }
 function matchSpellToggleFavorite(){
- const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
+ const word=matchSpellPairs[matchSpellOrder[matchSpellIndex]][0];
  const saved=matchSpellGetFavorites();
  const next=saved.includes(word)?saved.filter(x=>x!==word):[...saved,word];
  matchSpellSaveFavorites(next);
@@ -743,7 +751,7 @@ function matchSpellRenderWordInputs(word){
 }
 function matchSpellRevealNext(){
  if(matchSpellLocked)return;
- const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
+ const word=matchSpellPairs[matchSpellOrder[matchSpellIndex]][0];
  const tokens=(word.match(/[a-z]+/gi)||[]).filter(x=>x.length>1);
  const inputs=[...el('matchSpellWordInputs').querySelectorAll('input')];
  for(const input of inputs){
@@ -768,7 +776,7 @@ function matchSpellLock(message,good){
 }
 function matchSpellCheckAnswer(){
  if(matchSpellLocked)return;
- const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
+ const word=matchSpellPairs[matchSpellOrder[matchSpellIndex]][0];
  const full=[...el('matchSpellWordInputs').querySelectorAll('input')].map(x=>x.value);
  if(full.every(x=>!x)){el('matchSpellFeedback').textContent='各単語の入力欄に続きを入力しよう。';el('matchSpellFeedback').className='match-feedback bad';return;}
  const expectedParts=(word.match(/[a-z]+/gi)||[]).filter(x=>x.length>1).map(x=>x.slice(1));
@@ -777,7 +785,7 @@ function matchSpellCheckAnswer(){
 }
 function matchSpellShowAnswer(){
  if(matchSpellLocked)return;
- const word=matchPairs[matchSpellOrder[matchSpellIndex]][0];
+ const word=matchSpellPairs[matchSpellOrder[matchSpellIndex]][0];
  matchSpellLock('答え：'+word,false);
 }
 function matchSpellNextQuestion(){
@@ -853,7 +861,7 @@ function restoreMatchProgress(st){
  }else{matchStart();}
  const ms=st&&st.ms;
  if(st&&st.mm==='spell'){
-  if(ms&&isPerm(ms.o,matchPairs.length)&&Number.isInteger(ms.i)&&ms.i>=0&&ms.i<matchPairs.length){
+  if(ms&&isPerm(ms.o,matchSpellPairs.length)&&Number.isInteger(ms.i)&&ms.i>=0&&ms.i<matchSpellPairs.length){
    matchSpellOrder=ms.o.slice();matchSpellIndex=ms.i;matchSpellCorrect=Number.isInteger(ms.c)&&ms.c>=0?ms.c:0;
    el('matchSpellFinish').hidden=true;el('matchSpellMeaning').hidden=false;el('matchSpellWordInputs').hidden=false;el('matchSpellFeedback').hidden=false;
    matchSetMode('spell',true);matchSpellShow();
@@ -866,7 +874,8 @@ function loadEnglishJson(){
   if(!json||!Array.isArray(json.sets))return;
   const valid=json.sets.filter(s=>s&&typeof s.id==='string'&&s.id.trim()&&typeof s.title==='string'&&s.title.trim()&&Array.isArray(s.pairs)&&s.pairs.length&&s.pairs.every(p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='string'&&typeof p[1]==='string'));
   if(!valid.length)return;
-  matchSetsList=valid.map(s=>({id:s.id.trim(),title:s.title.trim(),pairs:s.pairs.map(p=>[p[0],p[1]])}));
+  const validPair=p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='string'&&typeof p[1]==='string';
+  matchSetsList=valid.map(s=>({id:s.id.trim(),title:s.title.trim(),pairs:s.pairs.map(p=>[p[0],p[1]]),spellPairs:(Array.isArray(s.spellPairs)&&s.spellPairs.length&&s.spellPairs.every(validPair))?s.spellPairs.map(p=>[p[0],p[1]]):null}));
   buildMatchSetOptions();
   if(matchSetUserInteracted)return;
   const st=loadSavedState();
@@ -879,6 +888,7 @@ function loadEnglishJson(){
   }else if(prevWasFallback){
    currentMatchSet=matchDefaultSetId();
    matchPairs=getMatchPairs(currentMatchSet);
+   matchSpellPairs=getMatchSpellPairs(currentMatchSet);
    if(el('matchSetSelect'))el('matchSetSelect').value=currentMatchSet;
   }
  }).catch(()=>{});

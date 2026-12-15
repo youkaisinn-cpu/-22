@@ -143,6 +143,48 @@
       "title": "小テスト⑥",
       "pairs": [
         [
+          "hire",
+          "一時的に雇用する"
+        ],
+        [
+          "in advance",
+          "前以て、予め"
+        ],
+        [
+          "shortly",
+          "間もなく、直ぐに"
+        ],
+        [
+          "go on a trip to ~",
+          "～へ旅行に出る"
+        ],
+        [
+          "make a copy of ~",
+          "～をコピーする"
+        ],
+        [
+          "a parking lot",
+          "駐車場"
+        ],
+        [
+          "the deadline for ~",
+          "～の締切・期限"
+        ],
+        [
+          "be fully booked",
+          "予約でいっぱいの"
+        ],
+        [
+          "immediately",
+          "今すぐ、直ちに"
+        ],
+        [
+          "apply for ~ to ...",
+          "～を求めて…に応募する"
+        ]
+      ],
+      "spellPairs": [
+        [
           "advance",
           "チケットはあらかじめ予約する必要があります。\nYou need to book your tickets in a(      )."
         ],
