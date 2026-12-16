@@ -891,7 +891,7 @@ function restoreMatchProgress(st){
 }
 function loadEnglishJson(){
  if(typeof fetch!=='function')return;
- fetch('data/english_questions.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(json=>{
+ fetch('data/english_questions.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(json=>{
   if(!json||!Array.isArray(json.sets))return;
   const valid=json.sets.filter(s=>s&&typeof s.id==='string'&&s.id.trim()&&typeof s.title==='string'&&s.title.trim()&&Array.isArray(s.pairs)&&s.pairs.length&&s.pairs.every(p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='string'&&typeof p[1]==='string'));
   if(!valid.length)return;
@@ -960,7 +960,22 @@ function restoreState(){
  stateReady=true;
  window.addEventListener('pagehide',persistState);
 }
+function loadItalianLatest(){
+ if(typeof fetch!=='function'||(typeof location!=='undefined'&&location.protocol==='file:'))return;
+ fetch('data/italian_questions.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(code=>{
+  if(!code)return;
+  const latest=new Function('const window={};const module={exports:{}};'+code+'\nreturn window.ITALIAN_QUIZ_DATA||module.exports;')();
+  if(!latest||!Array.isArray(latest.questions)||!latest.questions.length)return;
+  if(latest.questions.length===allQuestions.length)return;
+  allQuestions.splice(0,allQuestions.length,...latest.questions);
+  if(latest.gloss&&typeof latest.gloss==='object')Object.assign(GLOSS,latest.gloss);
+  if(latest.kana&&typeof latest.kana==='object')Object.assign(KANA,latest.kana);
+  buildUnitOptions();
+  if(currentRange==='all')applyRange();
+ }).catch(()=>{});
+}
 restoreState();
+loadItalianLatest();
 loadEnglishJson();
 })();
 </script>
