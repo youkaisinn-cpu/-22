@@ -90,8 +90,8 @@ if (fs.existsSync(englishPath)) {
           errors.push(`${label}: pairs 配列（1件以上）が必要です`);
         } else {
           s.pairs.forEach((p, pIdx) => {
-            if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== "string" || !p[0].trim() || typeof p[1] !== "string" || !p[1].trim()) {
-              errors.push(`${label} 問題#${pIdx + 1}: [英語, 日本語] の2要素配列である必要があります`);
+            if (!Array.isArray(p) || (p.length !== 2 && p.length !== 3) || typeof p[0] !== "string" || !p[0].trim() || typeof p[1] !== "string" || !p[1].trim() || (p.length === 3 && typeof p[2] !== "string")) {
+              errors.push(`${label} 問題#${pIdx + 1}: [英語, 日本語(, 活用補足)] の配列である必要があります`);
             }
           });
           englishPairsCount += s.pairs.length;
@@ -101,8 +101,21 @@ if (fs.existsSync(englishPath)) {
             errors.push(`${label}: spellPairs は空でない配列である必要があります`);
           } else {
             s.spellPairs.forEach((p, pIdx) => {
-              if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== "string" || !p[0].trim() || typeof p[1] !== "string" || !p[1].trim()) {
-                errors.push(`${label} spellPairs#${pIdx + 1}: [英語, 日本語] の2要素配列である必要があります`);
+              if (!Array.isArray(p) || (p.length !== 2 && p.length !== 3) || typeof p[0] !== "string" || !p[0].trim() || typeof p[1] !== "string" || !p[1].trim() || (p.length === 3 && typeof p[2] !== "string")) {
+                errors.push(`${label} spellPairs#${pIdx + 1}: [英語, 日本語(, 活用補足)] の配列である必要があります`);
+              }
+            });
+          }
+        }
+        if (s.blankQuestions !== undefined) {
+          if (!Array.isArray(s.blankQuestions) || s.blankQuestions.length === 0) {
+            errors.push(`${label}: blankQuestions は空でない配列である必要があります`);
+          } else {
+            s.blankQuestions.forEach((q, qIdx) => {
+              const okArr = Array.isArray(q) && (q.length === 2 || q.length === 3) && typeof q[0] === "string" && q[0].trim() && typeof q[1] === "string" && q[1].trim() && (q.length !== 3 || typeof q[2] === "string");
+              const okObj = q && typeof q === "object" && !Array.isArray(q) && typeof q.answer === "string" && q.answer.trim() && (typeof q.sentence === "string" || typeof q.ja === "string");
+              if (!okArr && !okObj) {
+                errors.push(`${label} blankQuestions#${qIdx + 1}: 配列または {answer, sentence, ja, forms?} オブジェクトである必要があります`);
               }
             });
           }
